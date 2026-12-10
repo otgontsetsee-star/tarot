@@ -560,26 +560,20 @@ async function drawCards(){
  $('ansStep').scrollIntoView({behavior:still?'auto':'smooth'});
 }
 /* sound: card riffle, flip, chime (Web Audio, no files) */
-let AC=null,noiseBuf=null,OUT=null,WET=null,sndOn=true;
+let AC=null,OUT=null,sndOn=true;const SFX={};
 try{sndOn=localStorage.getItem('tarotSnd')!=='0'}catch(e){}
-function ac(){if(!sndOn)return null;try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate;noiseBuf=AC.createBuffer(1,n,n);const d=noiseBuf.getChannelData(0);let b=0;for(let i=0;i<n;i++){b=.55*b+.45*(Math.random()*2-1);d[i]=b}
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2600;OUT=AC.createGain();OUT.gain.value=.32;OUT.connect(lp).connect(AC.destination);
-  try{const L=Math.floor(n*.7),ir=AC.createBuffer(2,L,n);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}
-   const cv=AC.createConvolver();cv.buffer=ir;WET=AC.createGain();WET.gain.value=.1;WET.connect(cv).connect(lp)}catch(e){WET=null}}
- if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
-function burst(t,dur,f,q,vol,pan=0,type='bandpass'){const a=AC,s=a.createBufferSource();s.buffer=noiseBuf;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.004,dur/4));g.gain.exponentialRampToValueAtTime(.0004,t+dur);
- let node=s.connect(fl).connect(g);if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;node=node.connect(p)}node.connect(OUT);if(WET)node.connect(WET);s.start(t,Math.random()*.8);s.stop(t+dur+.03)}
-function swish(t,dur,f0,f1,vol,pan=0){const a=AC,s=a.createBufferSource();s.buffer=noiseBuf;const fl=a.createBiquadFilter();fl.type='bandpass';fl.Q.value=.8;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.35);g.gain.exponentialRampToValueAtTime(.0004,t+dur);
- let node=s.connect(fl).connect(g);if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;node=node.connect(p)}node.connect(OUT);if(WET)node.connect(WET);s.start(t,Math.random()*.5);s.stop(t+dur+.03)}
-/* one click per falling card, synced with the riffle animation (22 cards, 24ms apart) */
-function riffle(){const a=ac();if(!a)return;const t0=a.currentTime+.03;
- for(let r=0;r<2;r++){const b=t0+r*1.06;
-  swish(b,.3,700,1400,.025,-.3);swish(b+.02,.3,700,1400,.025,.3);
-  for(let pos=0;pos<22;pos++){const tt=b+.24+pos*.024+(Math.random()-.5)*.004,env=Math.sin(Math.PI*(pos+1)/23);
-   burst(tt,.018+Math.random()*.008,1300+Math.random()*500,1.2,(.025+.03*env)*(.85+Math.random()*.3),pos%2?.3:-.3)}
-  swish(b+.24+22*.024,.25,1500,600,.02,0)}}
-function flipS(){const a=ac();if(!a)return;const t=a.currentTime+.01;swish(t,.16,1500,800,.025);burst(t+.12,.025,1400,1.2,.03)}
-function dealS(){const a=ac();if(!a)return;const t=a.currentTime+.01;swish(t,.4,600,1500,.022);burst(t+.44,.03,1200,1.2,.025)}
+/* real card recordings: Kenney "Casino Audio" (CC0) */
+function initAudio(){if(AC)return AC;try{AC=new (window.AudioContext||window.webkitAudioContext)();OUT=AC.createGain();OUT.gain.value=.85;OUT.connect(AC.destination);
+ ['shuffle','slide1','slide2','shove1'].forEach(n=>fetch(`sfx/${n}.mp3`).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{SFX[n]=buf}).catch(()=>{}))}catch(e){AC=null}return AC}
+function ac(){if(!sndOn)return null;const a=initAudio();if(!a)return null;if(a.state==='suspended')a.resume();return a}
+function play(n,vol,rate=1,fadeAt=0){const a=ac();if(!a||!SFX[n])return;const s=a.createBufferSource();s.buffer=SFX[n];s.playbackRate.value=rate;const g=a.createGain();const t=a.currentTime+.01;g.gain.setValueAtTime(vol,t);
+ if(fadeAt){g.gain.setValueAtTime(vol,t+fadeAt);g.gain.linearRampToValueAtTime(0,t+fadeAt+.25)}s.connect(g).connect(OUT);s.start(t)}
+if(sndOn)initAudio();
+['pointerdown','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(sndOn&&AC&&AC.state==='suspended')AC.resume()},{once:true,passive:true}));
+let slideN=0;
+function riffle(){play('shuffle',.9,1,1.9)}
+function dealS(){slideN^=1;play(slideN?'slide1':'slide2',.7,.95+Math.random()*.1)}
+function flipS(){play('shove1',.45,1.35)}
 function chime(){const a=ac();if(!a)return;const t=a.currentTime+.05;[523.25,783.99].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;const st=t+i*.14;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.025,st+.08);g.gain.exponentialRampToValueAtTime(.0004,st+1.6);o.connect(g).connect(OUT);o.start(st);o.stop(st+1.7)})}
 function sndBtn(){const b=$('snd');b.setAttribute('aria-pressed',sndOn);b.setAttribute('aria-label',sndOn?'Дуу унтраах':'Дуу асаах');b.querySelector('.w').style.display=sndOn?'':'none';b.querySelector('.x2').style.display=sndOn?'none':''}
 $('snd').onclick=()=>{sndOn=!sndOn;try{localStorage.setItem('tarotSnd',sndOn?'1':'0')}catch(e){}sndBtn();if(sndOn)flipS()};sndBtn();
