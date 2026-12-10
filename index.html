@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Тарот</title>
+<meta name="theme-color" content="#f3ece0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Тарот">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Rubik:wght@600;800;900&family=IBM+Plex+Mono:wght@500;600&family=Caveat:wght@600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a hand-printed tarot journal — warm, playful, risograph
+   IDEA: a riso-printed reading journal with folder tabs, a stamp and engraved illustrations
+   PICTURE: hatched green mountains under a pink sun and moon; a rose branch beside the advice
+   COLOUR+TYPE: cream paper, hot pink #ff4f9a, forest green #3f7d4e, ink; Lobster, Rubik, Plex Mono, Caveat
+   LAYOUT: header scene → folder (mode tabs + cards) → answer → bottom tab bar like a phone app */
+:root{color-scheme:light dark;--bg:light-dark(#f3ece0,#181a16);--panel:light-dark(#faf6ee,#22251f);--ink:light-dark(#1f1d1a,#f1ead9);--mute:light-dark(#6f685c,#aaa392);--line:light-dark(#ddd2bf,#3a3d33);--plum:light-dark(#1f1d1a,#f1ead9);--onp:light-dark(#faf6ee,#181a16);--acc:#ff4f9a;--grn:light-dark(#3f7d4e,#7fbf8d);--soft:light-dark(#f7d9e5,#3a2630);--kraft:light-dark(#e3d3b5,#3b3428);--sky:light-dark(#e2ecdc,#23301f);--mint:light-dark(#e2ecdc,#23301f);--sun:light-dark(#f6e7c8,#352d1c);--yes:#3f8f55;--no:#e0434f;--may:#d89216;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance}
+h2,h3{font-family:Rubik,sans-serif;font-weight:800}
+button,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+.tag{display:inline-block;font:600 13px/1.6 var(--mono);padding:1px 10px;border-radius:999px;border:1.5px solid var(--tc,var(--ink));color:var(--tc,var(--ink));white-space:nowrap;background:var(--panel)}
+.dots{background-image:radial-gradient(light-dark(#00000014,#ffffff14) 1px,transparent 1.2px);background-size:14px 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+  <filter id="riso"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.8 1.18" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+  <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><line x1="0" y1="0" x2="0" y2="4" stroke="#3f7d4e" stroke-width="1.7"/></pattern>
+  <pattern id="hatch2" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)"><line x1="0" y1="0" x2="0" y2="3.2" stroke="#2f5f3b" stroke-width="1.5"/></pattern>
+  <pattern id="phatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><line x1="0" y1="0" x2="0" y2="3" stroke="#d61f6c" stroke-width="1"/></pattern>
+  <symbol id="rose" viewBox="0 0 160 150">
+   <g filter="url(#rough)" stroke="#1f1d1a" stroke-width="1.4" stroke-linejoin="round">
+    <path d="M150 140C120 110 92 92 52 62" fill="none" stroke-width="2"/>
+    <path d="M118 112c-4-22 6-38 26-44-2 20-10 36-26 44z" fill="url(#hatch)"/><path d="M118 112c8-14 16-28 26-44" fill="none"/>
+    <path d="M92 92c-22 2-36-8-42-26 20 0 34 8 42 26z" fill="url(#hatch)"/><path d="M92 92C76 82 62 74 50 66" fill="none"/>
+    <path d="M100 70c2-18 14-30 32-30-4 18-16 28-32 30z" fill="url(#hatch2)"/>
+    <g filter="url(#riso)" stroke="none"><circle cx="50" cy="56" r="24" fill="#ff4f9a"/><circle cx="84" cy="44" r="15" fill="#ff4f9a"/></g>
+    <path d="M50 56c-8-6-4-16 4-14 8 2 6 12-2 14m-14 4c-4-14 8-24 20-20m-22 6c4 14 22 18 30 8m-12 18c-14-2-22-12-20-24" fill="none" stroke-width="1.3"/>
+    <path d="M84 44c-6-4-2-12 4-10 6 2 2 10-4 10m-10 2c2 8 12 10 18 4" fill="none" stroke-width="1.2"/>
+    <path d="M42 44c-2 3 0 6 3 6" fill="none" stroke="#fff" stroke-width="2.4"/>
+   </g>
+  </symbol>
+  <pattern id="lat" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5M0 0H5" stroke="#ff4f9a" stroke-width=".7" opacity=".55"/></pattern>
+  <symbol id="cardback" viewBox="0 0 70 120">
+   <rect width="70" height="120" rx="6" fill="#f3ece0"/>
+   <rect x="3" y="3" width="64" height="114" rx="4" fill="none" stroke="#ff4f9a" stroke-width="2.2"/>
+   <rect x="6.5" y="6.5" width="57" height="107" rx="2.5" fill="url(#lat)" stroke="#1f1d1a" stroke-width=".8"/>
+   <path d="M13.00 9.80 L13.72 12.28 L16.20 13.00 L13.72 13.72 L13.00 16.20 L12.28 13.72 L9.80 13.00 L12.28 12.28ZM57.00 9.80 L57.72 12.28 L60.20 13.00 L57.72 13.72 L57.00 16.20 L56.28 13.72 L53.80 13.00 L56.28 12.28ZM13.00 103.80 L13.72 106.28 L16.20 107.00 L13.72 107.72 L13.00 110.20 L12.28 107.72 L9.80 107.00 L12.28 106.28ZM57.00 103.80 L57.72 106.28 L60.20 107.00 L57.72 107.72 L57.00 110.20 L56.28 107.72 L53.80 107.00 L56.28 106.28Z" fill="#3f7d4e"/>
+   <path d="M35 14l2.2 6.5 6.5 2.2-6.5 2.2L35 31.4l-2.2-6.5-6.5-2.2 6.5-2.2zM35 88.6l2.2 6.5 6.5 2.2-6.5 2.2L35 106l-2.2-6.5-6.5-2.2 6.5-2.2z" fill="#1f1d1a"/>
+   <circle cx="35" cy="60" r="29" fill="#f3ece0" stroke="#1f1d1a" stroke-width=".7"/>
+   <circle cx="35" cy="60" r="27.5" fill="none" stroke="#ff4f9a" stroke-width=".6" stroke-dasharray="1 1.6"/>
+   <path d="M47.80 57.71 L62.00 60.00 L47.80 62.29Z M47.70 62.79 L54.40 68.04 L45.95 67.01Z M45.67 67.43 L54.09 79.09 L42.43 70.67Z M42.01 70.95 L43.04 79.40 L37.79 72.70Z M37.29 72.80 L35.00 87.00 L32.71 72.80Z M32.21 72.70 L26.96 79.40 L27.99 70.95Z M27.57 70.67 L15.91 79.09 L24.33 67.43Z M24.05 67.01 L15.60 68.04 L22.30 62.79Z M22.20 62.29 L8.00 60.00 L22.20 57.71Z M22.30 57.21 L15.60 51.96 L24.05 52.99Z M24.33 52.57 L15.91 40.91 L27.57 49.33Z M27.99 49.05 L26.96 40.60 L32.21 47.30Z M32.71 47.20 L35.00 33.00 L37.29 47.20Z M37.79 47.30 L43.04 40.60 L42.01 49.05Z M42.43 49.33 L54.09 40.91 L45.67 52.57Z M45.95 52.99 L54.40 51.96 L47.70 57.21Z" fill="url(#hatch)" stroke="#2f5f3b" stroke-width=".55" stroke-linejoin="round"/>
+   <circle cx="35" cy="60" r="12.5" fill="#f3ece0" stroke="#1f1d1a" stroke-width=".9"/>
+   <circle cx="35" cy="60" r="10" fill="#ff4f9a" filter="url(#riso)"/>
+   <path d="M35.00 53.40 L36.06 57.44 L39.67 55.33 L37.56 58.94 L41.60 60.00 L37.56 61.06 L39.67 64.67 L36.06 62.56 L35.00 66.60 L33.94 62.56 L30.33 64.67 L32.44 61.06 L28.40 60.00 L32.44 58.94 L30.33 55.33 L33.94 57.44Z" fill="#1f1d1a"/>
+   <circle cx="35" cy="60" r="1.6" fill="#f3ece0"/>
+  </symbol>
+ </defs>
+</svg>
+
+<style>
+.top{position:relative;padding:max(18px,env(safe-area-inset-top)) 0 0;overflow:hidden}
+.brand{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.top h1{font:400 clamp(58px,15vw,96px)/.95 Lobster,cursive;color:var(--acc);text-shadow:3px 3px 0 var(--grn);letter-spacing:.5px;filter:url(#rough)}
+.kick{font:600 13px/1 var(--mono);letter-spacing:.22em;color:var(--grn);margin:10px 0 0}
+.stamp{flex:none;width:clamp(88px,22vw,120px);height:auto;animation:spin 40s linear infinite;color:var(--ink)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scene{position:relative;display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.6fr);align-items:end;margin-top:0}
+.hand{font:600 clamp(20px,5vw,26px)/1.1 Caveat,cursive;transform:rotate(-8deg);align-self:center;margin-bottom:24px}
+.hand span{display:block}
+.hand svg{display:block;width:90px;margin-top:4px}
+.land{width:100%;max-width:560px;justify-self:end;height:auto;display:block;margin-bottom:-6px}
+.sunb{animation:bob 7s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+.tw{animation:tw 2.6s ease-in-out infinite}.tw:nth-of-type(2){animation-delay:.8s}.tw:nth-of-type(3){animation-delay:1.6s}
+@keyframes tw{50%{opacity:.15}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="brand">
+   <div><h1>Тарот</h1><p class="kick">ХӨЗӨР НИЙЛҮҮЛЭГЧ</p></div>
+   <svg class="stamp" viewBox="0 0 120 120" aria-hidden="true">
+    <defs><path id="ring" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0"/></defs>
+    <g filter="url(#rough)" fill="none" stroke="currentColor"><circle cx="60" cy="60" r="56" stroke-width="2.2"/><circle cx="60" cy="60" r="31" stroke-width="1.6"/></g>
+    <text font-family="IBM Plex Mono,monospace" font-size="9.6" font-weight="600" fill="currentColor"><textPath href="#ring" textLength="258" lengthAdjust="spacing">ТАРОТ · 78 ХӨЗӨР · АСУУЛТ · ХАРИУ ·</textPath></text>
+    <g filter="url(#rough)"><circle cx="60" cy="60" r="20" fill="currentColor"/><path d="M66 48a13 13 0 1 0 0 24 10 10 0 1 1 0-24z" fill="#ff4f9a"/></g>
+   </svg>
+  </div>
+  <div class="scene">
+   <div class="hand"><span>асуулт</span><span>хөзөр</span><span>хариу</span>
+    <svg viewBox="0 0 90 10"><path d="M2 7C30 2 60 3 88 5" stroke="#ff4f9a" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg></div>
+   <svg class="land" viewBox="0 0 420 200" aria-hidden="true">
+    <g class="sunb"><circle cx="150" cy="56" r="26" fill="#ff4f9a" filter="url(#riso)"/></g>
+    <g fill="#3f7d4e"><path class="tw" d="M60 40l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path class="tw" d="M250 22l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/><path class="tw" d="M396 60l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/></g>
+    <path d="M352 30a20 20 0 1 0 14 34 16 16 0 1 1-14-34z" fill="none" stroke="#1f1d1a" stroke-width="1.6" filter="url(#rough)"/>
+    <path d="M352 30a20 20 0 1 0 14 34 16 16 0 1 1-14-34z" fill="url(#phatch)"/>
+    <g filter="url(#rough)" stroke="#2f5f3b" stroke-width="1.5" stroke-linejoin="round">
+     <path d="M70 200L190 70l50 50 40-62 140 142z" fill="url(#hatch)"/>
+     <path d="M190 70l-20 130M280 58l-26 142M240 120l-10 80" fill="none" stroke-width="1"/>
+     <path d="M190 70l50 130h-30z M280 58l60 142h-36z" fill="url(#hatch2)"/>
+     <path d="M0 200l70-70 60 70z" fill="url(#hatch2)"/>
+    </g>
+    <ellipse cx="150" cy="56" rx="62" ry="20" fill="none" stroke="#1f1d1a" stroke-width="1" stroke-dasharray="3 5" opacity=".5" transform="rotate(-12 150 56)"/>
+    <circle r="5" fill="#3f7d4e"><animateMotion dur="9s" repeatCount="indefinite" path="M88 56a62 20 0 1 0 124 0a62 20 0 1 0-124 0" rotate="0"/></circle>
+   </svg>
+  </div>
+ </div>
+</header>
+
+<style>
+.folder{margin-top:0}
+.ftabs{display:flex;align-items:flex-end;gap:0;padding-left:8px}
+.ftab{position:relative;border:0;padding:12px 18px 10px;border-radius:14px 14px 0 0;font:600 14px/1.2 var(--mono);text-align:left;margin-right:-6px;background:var(--kraft);box-shadow:inset 0 1px 0 #ffffff60}
+.ftab:nth-child(2){background:var(--soft)}
+.ftab small{display:block;font:600 12px/1.3 Nunito,sans-serif;color:var(--mute);margin-top:2px}
+.ftab[aria-pressed=true]{background:var(--panel);z-index:2;padding-top:16px}
+.fpanel{position:relative;z-index:1;background:var(--panel);border-radius:0 16px 16px 16px;padding:18px 14px 18px;box-shadow:0 1px 0 var(--line),0 10px 30px #5a4a2a14}
+.big2{font:900 clamp(34px,9vw,52px)/1 Rubik,sans-serif;color:var(--ink);text-shadow:3px 3px 0 var(--acc);margin:0 0 4px}
+.hint{color:var(--mute);margin:0 0 14px;font-size:15px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+@media(min-width:700px){.slots{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}}
+.slot{display:grid;gap:6px;justify-items:center;align-content:start;text-align:center;padding:8px 6px;border:1.5px dashed var(--line);border-radius:14px}
+.role{font:600 13px/1.2 var(--mono);letter-spacing:.08em;color:var(--grn)}
+.role small{display:block;font:600 13px/1.3 Nunito,sans-serif;letter-spacing:0;color:var(--mute);margin-top:2px}
+.pick{border:0;padding:0;background:none;width:100%;max-width:150px;border-radius:10px;position:relative}
+.pick img,.ph{display:block;width:100%;aspect-ratio:7/12;border-radius:10px;box-shadow:3px 4px 0 var(--grn);transition:transform .45s}
+.pick img.r{transform:rotate(180deg)}
+.slot.new .pick{animation:flip .6s cubic-bezier(.2,.8,.3,1.2) both}
+@keyframes flip{from{transform:perspective(600px) rotateY(95deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.ph{display:grid;place-items:center;border:2px dashed var(--acc);box-shadow:none;color:var(--acc);font:600 15px var(--mono);background:var(--soft)}
+.chg{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--onp);font:600 11px var(--mono);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.cname{font:800 14px/1.2 Rubik,sans-serif}
+.seg{display:grid;grid-template-columns:1fr 1fr;width:100%;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{min-height:40px;border:0;background:transparent;font:600 13px var(--mono);white-space:nowrap;padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{min-height:46px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font:600 15px var(--mono)}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:3px 3px 0 var(--grn)}
+.x{border:0;background:none;color:var(--mute);font:600 13px var(--mono);min-height:30px;text-decoration:underline}
+.qbox{display:grid;gap:6px;margin:0 0 14px}
+.qbox input{min-height:50px;border-radius:14px;border:1.5px solid var(--ink);background:var(--bg);padding:0 16px;font-size:17px}
+.cnt{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 14px}.cnt[hidden]{display:none}
+.cnt .lbl{margin-right:6px}
+.cnt button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;font:600 15px var(--mono)}
+.cnt button[aria-pressed=true]{background:var(--ink);color:var(--onp)}
+.deck{position:relative;display:block;width:100%;height:170px;margin:4px 0 14px;border:0;background:none;padding:0}
+.dk{position:absolute;left:50%;top:22px;width:80px;height:137px;margin-left:-40px;border-radius:8px;background:#f3ece0;box-shadow:0 0 0 .8px #cdbf9f,1px 1.5px 0 #d8cbb0;will-change:transform}
+.dk svg{width:100%;height:100%;display:block}
+.deck:not(.busy):hover .dk:last-child{transform:translate(0,-22px)!important}
+.fly{position:fixed;z-index:50;border-radius:8px;pointer-events:none;background:#f3ece0;box-shadow:3px 6px 14px #0004;transform-origin:0 0}
+.fly svg{width:100%;height:100%;display:block}
+.cw{position:relative;display:block;width:100%;max-width:150px;aspect-ratio:7/12;border:0;padding:0;background:none;perspective:900px}
+.cw .back,.cw .front{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .7s cubic-bezier(.3,.7,.2,1.1)}
+.cw .back{display:grid;place-items:center;background:#f3ece0;overflow:hidden;box-shadow:3px 4px 0 var(--grn)}
+.cw .back svg{width:100%;height:100%}
+.cw .front{transform:rotateY(180deg)}
+.cw .front img{width:100%;height:100%;display:block;border-radius:10px;box-shadow:3px 4px 0 var(--grn)}
+.cw .front img.r{transform:rotate(180deg)}
+.cw.up .back{transform:rotateY(-180deg)}.cw.up .front{transform:rotateY(0)}
+.cw.up{cursor:zoom-in}
+.shuf .slot:nth-child(odd) .cw{animation:sh1 .55s ease-in-out 2}.shuf .slot:nth-child(even) .cw{animation:sh2 .55s ease-in-out 2}
+@keyframes sh1{25%{transform:translate(18px,-8px) rotate(8deg)}75%{transform:translate(-10px,4px) rotate(-5deg)}}
+@keyframes sh2{25%{transform:translate(-18px,-6px) rotate(-8deg)}75%{transform:translate(10px,6px) rotate(5deg)}}
+.ori{font:600 12px var(--mono);color:var(--acc);min-height:1.2em}
+.snd{width:56px;height:56px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;display:grid;place-items:center}.snd svg{width:24px;height:24px}.snd[aria-pressed=false]{opacity:.55}
+.drawb{min-height:56px;padding:0 28px;font-size:17px}
+.drawb:disabled{opacity:.6}
+.qecho{font:600 clamp(20px,5vw,26px)/1.2 Caveat,cursive;margin:-4px 0 12px;color:var(--grn)}
+.sh{display:flex;align-items:baseline;gap:10px;margin:30px 0 12px}
+.sh h2{font-size:26px}
+</style>
+<main id="vRead" class="wrap">
+ <div class="folder" style="margin-top:6px">
+  <div class="ftabs" role="group" aria-label="Уншлагын төрөл">
+   <button class="ftab" id="mYN" aria-pressed="true">ТИЙМ/ҮГҮЙ<small>Шууд хариу</small></button>
+   <button class="ftab" id="mFree" aria-pressed="false">ЗӨВЛӨГӨӨ<small>Гүнзгий уншлага</small></button>
+  </div>
+  <div class="fpanel dots">
+   <p class="big2">Асуултаа бод</p>
+   <p class="hint">Нэг асуултаа бодоод (хүсвэл доор бичээд) товчийг дар. Хөзрүүд холилдоод санамсаргүйгээр эргэж гарч ирнэ.</p>
+   <label class="qbox"><span class="lbl">Миний асуулт (заавал биш)</span><input id="qq" type="text" maxlength="140" placeholder="Жишээ: Энэ ажилд орох уу?" autocomplete="off"></label>
+   <div class="cnt" id="cnt" role="group" aria-label="Хөзрийн тоо"><span class="lbl">Хөзрийн тоо</span><button data-n="1">1</button><button data-n="3">3</button><button data-n="5">5</button></div>
+   <button class="deck" id="deck" aria-label="Хөзрийн боодол — дарж холих"></button>
+   <div class="slots" id="slots"></div>
+   <div class="acts"><button class="btn main drawb" id="draw">Хөзөр татах</button><button class="snd" id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x2" d="M16.5 9.5l5 5m0-5l-5 5" style="display:none"/></svg></button></div>
+  </div>
+ </div>
+ <div id="ansStep">
+  <div class="sh"><h2>Хариу</h2></div>
+  <p class="qecho" id="qecho" hidden></p>
+  <div id="out" aria-live="polite"></div>
+ </div>
+</main>
+
+<style>
+.vd{position:relative;background:var(--panel);border-radius:16px;padding:18px;display:grid;gap:10px;border:1.5px solid var(--ink)}
+.vd[data-v=Y]{box-shadow:5px 5px 0 var(--yes)}.vd[data-v=N]{box-shadow:5px 5px 0 var(--no)}.vd[data-v=M]{box-shadow:5px 5px 0 var(--may)}
+.lbl{font:600 12px/1.3 var(--mono);letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+.big{font:900 clamp(44px,12vw,64px)/1 Rubik,sans-serif;color:var(--ink);text-shadow:4px 4px 0 var(--vc)}
+.meter{height:14px;border-radius:999px;background:var(--kraft);position:relative;margin-top:6px}
+.meter b{position:absolute;top:0;height:100%;background:#ff8fbd;border-radius:999px}
+.meter i{position:absolute;top:-4px;width:4px;height:22px;border-radius:2px;background:var(--acc);transform:translateX(-50%)}
+.ml{display:flex;justify-content:space-between;font:600 12px var(--mono);color:var(--mute);margin-top:4px}
+.fuse{position:relative;height:48px;width:96px}
+.fuse i{position:absolute;top:4px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd0e3 0 10%,#ff4f9a 60%);animation:fl 1.3s cubic-bezier(.5,0,.3,1) both}
+.fuse i+i{background:radial-gradient(circle at 35% 30%,#cfe8d4 0 10%,#3f7d4e 60%);animation-name:fr}
+@keyframes fl{from{left:0}75%{left:30px;transform:scale(1)}to{left:28px;transform:scale(1.18)}}
+@keyframes fr{from{left:56px}75%{left:26px;transform:scale(1)}to{left:28px;transform:scale(1.18);opacity:.6}}
+.vd .big{animation:rise .6s .85s both}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.adv{position:relative;margin-top:18px;background:var(--mint);border-radius:16px;padding:18px 18px 18px;padding-right:clamp(18px,34%,190px);overflow:hidden;min-height:150px}
+.adv .lbl{color:var(--grn)}
+.adv .say{font:800 clamp(20px,5vw,24px)/1.25 Rubik,sans-serif;margin:6px 0 0}
+.rose{position:absolute;right:-8px;bottom:-6px;width:clamp(120px,36%,180px);height:auto;pointer-events:none;animation:sway 6s ease-in-out infinite;transform-origin:100% 100%}
+@keyframes sway{50%{transform:rotate(-3deg)}}
+.mix{margin-top:14px;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+.mix p{margin:6px 0}
+.note{font-size:14px;color:var(--mute)}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1.5px dashed var(--line)}
+.row:first-of-type{border-top:0}
+.row img{width:64px;border-radius:6px;box-shadow:2px 2px 0 var(--grn)}.row img.r{transform:rotate(180deg)}
+.row p{margin:2px 0}
+.pill{display:inline-block;margin:6px 6px 0 0;padding:4px 12px;border-radius:999px;border:1.5px solid var(--ink);font:600 13px var(--mono)}
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:16px}
+.st{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.st img{width:64px;border-radius:6px;box-shadow:2px 2px 0 var(--grn)}.st img.r{transform:rotate(180deg)}
+.st p{margin:4px 0}
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.todo>div{border:1.5px dashed var(--acc);border-radius:16px;padding:16px;background:var(--soft)}
+.say2{font:800 18px/1.3 Rubik,sans-serif;margin:6px 0 0}
+.say2.hw{font:600 26px/1.15 Caveat,cursive;color:var(--grn)}
+.empty{padding:22px;border:2px dashed var(--line);border-radius:16px;color:var(--mute);text-align:center;font:600 14px var(--mono)}
+@media(max-width:520px){.adv{padding-right:18px;padding-bottom:120px}}
+</style>
+
+<style>
+.lib{padding-top:22px}
+.lib .big2{margin-bottom:12px}
+.f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.f input{flex:1 1 240px;min-height:46px;border-radius:999px;border:1.5px solid var(--ink);background:var(--panel);padding:0 18px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font:600 13px var(--mono)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px}
+.gc{border:0;background:none;padding:0;text-align:center}
+.gc img{width:100%;aspect-ratio:7/12;border-radius:8px;box-shadow:2px 3px 0 var(--grn);display:block;background:var(--kraft)}
+.gc span{display:block;font:800 13px/1.2 Rubik,sans-serif;margin-top:6px}
+.src{font-size:13px;color:var(--mute);margin-top:18px}
+</style>
+<section id="vLib" class="wrap lib" hidden>
+ <p class="big2">78 хөзөр</p>
+ <div class="f"><input id="q" type="search" placeholder="Хайх: нэр эсвэл утга (хайр, мөнгө…)" aria-label="Хайх"></div>
+ <div class="f" id="chips"></div>
+ <div class="grid" id="grid"></div>
+ <p class="src">Хөзрийн зургууд: Rider–Waite–Smith (1909, Памела Колман Смит), АНУ-д нийтийн өмч. Утгууд нь энэ уламжлалын нийтлэг тайлбар; тийм/үгүй утга эх сурвалж бүрт бага зэрэг ялгаатай.</p>
+</section>
+
+
+<style>
+.arc{padding-top:22px}
+.arc .big2{margin-bottom:6px}
+.what{background:var(--soft);border-radius:14px;padding:14px 16px;margin:8px 0 4px;font-size:15px;line-height:1.5}
+.ylist{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.ylist button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font:600 14px var(--mono)}.ylist button[aria-pressed=true]{background:var(--ink);color:var(--onp)}
+.sec{margin:26px 0 0}.sec h3{font-size:22px;margin:0 0 4px}.sec>p.hint{margin:0 0 4px}
+.bform{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0 8px}
+.bform label{display:grid;gap:6px;flex:1 1 220px}
+.bform input{min-height:52px;border-radius:14px;border:1.5px solid var(--ink);background:var(--panel);padding:0 14px;font-size:17px;color:var(--ink)}
+.ahero{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:20px;align-items:start;background:var(--panel);border:1.5px solid var(--ink);border-radius:18px;padding:18px;box-shadow:5px 5px 0 var(--acc);margin-top:16px}
+.ahero img,.amini img{width:100%;border-radius:10px;box-shadow:3px 4px 0 var(--grn);display:block}
+.reveal{animation:rv .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rv{from{transform:perspective(700px) rotateY(100deg) scale(.85);opacity:0}to{transform:none;opacity:1}}
+.anum{font:900 clamp(40px,10vw,60px)/1 Rubik,sans-serif;color:var(--ink);text-shadow:3px 3px 0 var(--acc)}
+.atitle{font:400 clamp(26px,6vw,34px)/1.05 Lobster,cursive;color:var(--grn);margin:4px 0 6px}
+.calc{font:600 13px var(--mono);color:var(--mute);margin:0 0 8px}
+.ahero p{margin:6px 0}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.trio>div{border-radius:14px;padding:12px 14px;background:var(--bg)}
+.trio .lbl{margin-bottom:4px}
+.trio>div:nth-child(1){background:var(--mint)}.trio>div:nth-child(2){background:light-dark(#fde3e6,#3a2226)}.trio>div:nth-child(3){background:var(--sun)}
+.asub{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+.amini{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.amini h3{font-size:19px;margin:2px 0 4px}
+.amini p{margin:4px 0}
+.anote{font-size:14px;color:var(--mute);margin-top:16px;border-top:1.5px dashed var(--line);padding-top:12px}
+@media(max-width:520px){.ahero{grid-template-columns:1fr;justify-items:center;text-align:center}.ahero img{max-width:170px}.trio{text-align:left;width:100%}}
+</style>
+<section id="vArc" class="wrap arc" hidden>
+ <p class="big2">Миний аркана</p>
+ <div class="what"><b>Аркана гэж юу вэ?</b> Тарот 78 хөзөртэй. Тэдгээрийн хамгийн чухал 22 хөзрийг <b>Их Аркана</b> гэдэг. Зурхайд хүн бүр төрсөн ордтой байдаг шиг, тарот дээр хүн бүр төрсөн огноондоо харгалзах Их Арканы хөзөртэй гэж үздэг. Төрсөн огноогоо оруулаад өөрийн хөзрийг ол.</div>
+ <div class="bform" id="bform"><label><span class="lbl">Төрсөн огноо</span><input id="bdate" type="date" min="1900-01-01" max="2099-12-31" required></label><button class="btn main drawb" type="button" id="bgo">Тооцоолох</button></div>
+ <div id="aout"></div>
+</section>
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:8px;background:light-dark(#f3ece0f2,#181a16f2);border-top:1.5px solid var(--line);padding:8px 16px max(10px,env(safe-area-inset-bottom));backdrop-filter:blur(6px)}
+.tabs button{flex:0 1 150px;min-height:58px;border:0;background:none;display:grid;justify-items:center;gap:2px;font:600 13px var(--mono);color:var(--ink);position:relative}
+.tabs svg{width:26px;height:26px}
+.tabs button[aria-selected=true]{color:var(--acc)}
+.tabs button[aria-selected=true]::after{content:"";position:absolute;bottom:-2px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.ov{position:fixed;inset:0;background:#1f1d1a70;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.ov[hidden]{display:none}
+.sheet{background:var(--bg);width:min(760px,100%);max-height:92vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px #0004}
+.shd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1.5px dashed var(--line)}
+.shd h3{flex:1;font-size:22px}
+.close{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:var(--panel);font-size:22px;line-height:1}
+.sbody{overflow:auto;padding:14px 16px 24px}
+.det{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start}
+.det img{width:150px;border-radius:10px;box-shadow:3px 4px 0 var(--grn);transition:transform .45s}
+.det img.r{transform:rotate(180deg)}
+.det .seg{margin-bottom:10px}
+.det p{margin:6px 0}
+@media(max-width:520px){.det{grid-template-columns:1fr;justify-items:center}.det>div{width:100%}}
+</style>
+<nav class="tabs" role="tablist">
+ <button role="tab" id="tRead" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="10" height="16" rx="2" transform="rotate(-10 8 13)"/><rect x="11" y="3" width="10" height="16" rx="2" transform="rotate(8 16 11)"/></svg>Уншлага</button>
+ <button role="tab" id="tArc" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M14.5 6.8a5.5 5.5 0 1 0 0 10.4 4.4 4.4 0 1 1 0-10.4z" fill="currentColor"/></svg>Аркана</button>
+ <button role="tab" id="tLib" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg>Хөзрүүд</button>
+</nav>
+<div class="ov" id="ov" hidden>
+ <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sht">
+  <div class="shd"><h3 id="sht"></h3><button class="close" id="cls" aria-label="Хаах">×</button></div>
+  <div class="sbody" id="sb"></div>
+ </div>
+</div>
+
+<script>
+{
+const SUIT={W:['Саваа','Савааны','гал','үйлдэл, ажил, хүсэл тэмүүлэл, бүтээлч эрч'],C:['Аяга','Аяганы','ус','сэтгэл хөдлөл, хайр, харилцаа, зөн совин'],S:['Сэлэм','Сэлэмний','агаар','бодол, үнэн, зөрчил, шийдвэр'],P:['Зоос','Зоосны','шороо','мөнгө, ажил, бие, бодит үр дүн']};
+const RANK=['Туз','2','3','4','5','6','7','8','9','10','Хүү','Баатар','Хатан','Хаан'];
+const RANKEN=['Ace','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Page','Knight','Queen','King'];
+const SEN={W:'Wands',C:'Cups',S:'Swords',P:'Pentacles'};
+const ROM=['0','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+// en|mn|YN(up,rev)|kwUp|txtUp|advUp|kwRev|txtRev|advRev
+const MAJ=`The Fool|Тэнэг|YN|шинэ эхлэл, эрх чөлөө, итгэл|Чамд шинэ эхлэл ирж байна. Бүх зүйлийг төгс мэдээгүй ч алхам хийх цаг болжээ.|Айдсаа ардаа орхиод эхний алхмаа хий. Гэхдээ гол эрсдэлээ урьдчилан бодоорой.|бодлогогүй алхам, айдас, хойшлуулалт|Нэг бол хэт яаран шийдэх гэж байна, эсвэл айснаасаа болж огт хөдлөхгүй байна.|Үсрэхээсээ өмнө нэг удаа сайн бод. Харин бэлэн болсон бол цаашид бүү хойшлуул.
+The Magician|Илбэчин|YN|хүсэл зориг, чадвар, хэрэгжүүлэх хүч|Хүссэн зүйлдээ хүрэхэд хэрэгтэй бүх зүйл чамд аль хэдийн бий. Одоо эхлэх л үлдлээ.|Чадвартаа итгэж, санаагаа бодит ажил болго.|хууран мэхлэлт, ашиглагдаагүй чадвар, хоосон амлалт|Хэн нэгэн чамайг гоё үгээр төөрөгдүүлж байж магадгүй. Эсвэл чи чадвараа дутуу ашиглаж байна.|Хүний үгэнд биш, үйлдэлд нь итгэ. Өөрийнхөө чадварыг ч бүү дутуу үнэл.
+The High Priestess|Санваартан эмэгтэй|MN|зөн совин, нууц, дотоод мэдлэг|Хариулт чиний дотор аль хэдийн бий. Зарим зүйл хараахан ил болоогүй байна.|Яаран шийдэх хэрэггүй. Чимээгүй болж, зөн совингоо сонс.|зөн совингоо үл тоох, нуугдсан үнэн|Дотоод дуу хоолойгоо сонсохгүй байна, эсвэл хэн нэгэн чамаас ямар нэг зүйл нууж байна.|«Ямар нэг юм буруу байна» гэх мэдрэмж төрсөн бол түүнийг бүү үл тоо.
+The Empress|Хатан хаан|YM|элбэг дэлбэг, халамж, бүтээлч байдал|Өсөлт, элбэг дэлбэг байдлын үе. Чиний хайр халамж, бүтээлч санаа үр жимсээ өгч байна.|Өөрийгөө болон эргэн тойрныхоо хүмүүсийг халамжил. Бүтээлч ажилд цаг гарга.|өөрийгөө орхих, бүтээлч гацаа, хэт хамаарал|Бусдыг асарсаар байгаад өөрийгөө мартжээ. Эрч хүч, урам зориг чинь буурсан байна.|Эхлээд өөрийгөө асар. Өөрөө дүүрэн байж байж л бусдад өгч чадна.
+The Emperor|Эзэн хаан|YN|эрх мэдэл, дэг журам, тогтвортой байдал|Тодорхой төлөвлөгөө, дэг журам, хариуцлагатай хандлага амжилтад хүргэнэ.|Төлөвлөгөөгөө гаргаж, хил хязгаараа тодорхой тогтоо.|хэт хяналт, зөрүүд зан, дэг журамгүй байдал|Нэг бол хэт хатуу, захирангуй хандаж байна, эсвэл амьдралд чинь дэг журам, сахилга бат дутаж байна.|Бусдыг хянах гэж оролдохоо боль. Харин өөрийнхөө өдөр тутмын дэг журмыг бэхжүүл.
+The Hierophant|Их багш|YN|уламжлал, зөвлөгч, батлагдсан арга|Туршлагатай хүний зөвлөгөө, батлагдсан арга зам энэ удаад хамгийн зөв сонголт.|Энэ асуудлаар туршлагатай хүнээс зөвлөгөө ав.|дүрэм эвдэх, өөрийн зам, хуучин хэв маяг|Тогтсон дүрэм, бусдын хүлээлт чамд тохирохгүй болжээ.|Бусдын замыг сохроор бүү дага. Өөрт чинь зөв санагдах замыг сонго.
+The Lovers|Хайрлагчид|YN|хайр, ойлголцол, чухал сонголт|Гүн холбоо, харилцан ойлголцол бий. Мөн зүрх сэтгэлээрээ хийх чухал сонголт тулгарч байна.|Үнэт зүйлдээ нийцсэн сонголтыг хий. Зөвхөн ухаанаараа биш, зүрхээрээ ч шийд.|үл ойлголцол, тэнцвэргүй харилцаа, буруу сонголт|Харилцаанд зөрчил үүсэж, хоёр тал өөр өөр зүйл хүсэж байна.|Нуулгүй, шулуухан ярилц. Чимээгүй байх нь асуудлыг улам гүнзгийрүүлнэ.
+The Chariot|Тэрэг|YN|ялалт, хүсэл зориг, урагшлах|Зорилгодоо төвлөрч чадвал саадыг даван туулж, ялалт байгуулна.|Чиглэлээ тодорхой бариад, бүх хүчээ нэг зорилгод төвлөрүүл.|чиглэлээ алдах, хяналтаа алдах, саад|Хүч чинь олон тийш тарамдаж, хаашаа явахаа мэдэхгүй байна.|Юуны өмнө яг юу хүсэж байгаагаа тодорхойл. Дараа нь хөдөл.
+Strength|Хүч|YM|дотоод хүч, тэвчээр, зөөлөн зориг|Хүч нь түрэмгий байдлаас биш, тэвчээр, энэрлээс ирдэг. Чи үүнийг даван туулах хүчтэй.|Тайван бай. Хүнд байдлыг зөөлөн боловч тууштай зохицуулж чадна.|өөртөө эргэлзэх, сэтгэлээр унах|Өөртөө итгэх итгэл чинь буурч, айдас давамгайлж байна.|Өмнө нь даван туулсан хүнд үеэ санаарай. Энэ удаад ч чамд хангалттай хүч бий.
+The Hermit|Даяанч|MN|ганцаардал, эргэцүүлэл, дотоод мэргэн ухаан|Хариултыг гаднаас биш, дотроосоо хайх үе. Ганцаараа бодох цаг хэрэгтэй байна.|Шийдвэр гаргахаасаа өмнө ганцаараа чимээгүй бодох цаг гарга.|хэт тусгаарлагдах, ганцаардах|Хүмүүсээс хэт хөндийрч, ганцаардлын мэдрэмжид автжээ.|Ойр дотны хүмүүстэйгээ дахин холбоо тогтоо. Бүх зүйлийг ганцаараа үүрэх шаардлагагүй.
+Wheel of Fortune|Хувь заяаны хүрд|YN|эргэлт, аз, хувь тавилан|Нөхцөл байдал чиний талд эргэж байна. Азтай боломж ойрхон байна.|Ирж буй өөрчлөлтийг эсэргүүцэлгүй, боломжийг цаг алдалгүй ашигла.|азгүй үе, хяналтаас гадуурх өөрчлөлт|Хүсээгүй өөрчлөлт болж байна. Гэхдээ энэ үе ч өнгөрнө.|Өөрчилж чадахгүй зүйлдээ хүчээ бүү үр. Харин түүнд хэрхэн хандахаа өөрөө сонго.
+Justice|Шударга ёс|YN|шударга байдал, үнэн, үйлийн үр|Шударга, тэнцвэртэй үр дүн гарна. Хийсэн зүйл чинь зохих хариугаа авчирна.|Баримтад тулгуурлаж, шударгаар шийд.|шударга бус байдал, хариуцлагаас зугтах|Ямар нэг зүйл шударга бус болж байна, эсвэл хэн нэгэн хариуцлагаасаа зугтаж байна.|Өөрийн хариуцах хэсгээ хүлээн зөвшөөр. Тэгвэл нөхцөл байдал тэнцвэржинэ.
+The Hanged Man|Дүүжлэгдсэн хүн|MN|түр зогсолт, шинэ өнцөг, тэвчээр|Одоохондоо хүлээх хэрэгтэй. Асуудлыг өөр өнцгөөс харвал шийдэл олдоно.|Яарах хэрэггүй. Нөхцөл байдлыг өөр хүний нүдээр харж үз.|удаан гацах, хэрэггүй золиос|Шийдвэр гаргалгүй хэт удаан хүлээж, утгагүй золиос гаргаж байна.|Хүлээх хангалттай боллоо. Одоо шийдвэрээ гарга.
+Death|Үхэл|NN|төгсгөл, хувирал, шинэ үе шат|Нэг үе дуусч, шинэ эхлэлд зай гарч байна. Энэ нь бодит үхэл биш, том өөрчлөлтийг илэрхийлнэ.|Өнгөрсөн зүйлээ тавьж явуул. Шинэ зүйл орж ирэхэд зай гарга.|өөрчлөлтийг эсэргүүцэх, гацаа|Аль хэдийн дууссан зүйлдээ зууралдсаар байна.|Дууссан зүйлийг дууссан гэж хүлээн зөвшөөр. Тэгж байж урагшилна.
+Temperance|Тэнцвэр|YN|тэнцвэр, дунд зам, эв найрамдал|Аажмаар, тэнцвэртэй урагшилбал сайн үр дүнд хүрнэ.|Туйлшралаас зайлсхий. Тэвчээртэй байж, дунд замыг барь.|тэнцвэр алдагдах, хэтрүүлэл|Ажил, амралт, сэтгэл хөдлөлийн аль нэг нь хэтэрч, тэнцвэр алдагджээ.|Юунд хэтэрч байгаагаа олж, тэнцвэрээ сэргээ.
+The Devil|Чөтгөр|NY|хамаарал, хүлээс, муу зуршил|Ямар нэг зуршил, хүн эсвэл айдас чамайг хүлэн барьж байна.|Чамайг юу барьж байгааг шударгаар хүлээн зөвшөөр. Энэ бол чөлөөлөгдөх эхний алхам.|чөлөөлөгдөх, ухаарах|Хорт харилцаа, муу зуршлаас салж эхэлж байна.|Эхэлсэн өөрчлөлтөө бүү зогсоо. Чи үүнээс бүрэн гарч чадна.
+The Tower|Цамхаг|NN|гэнэтийн өөрчлөлт, нуралт, үнэн ил болох|Худал суурин дээр тогтсон зүйл гэнэт нурж, үнэн ил болно. Хэцүү ч хэрэгтэй өөрчлөлт.|Нурсан зүйлдээ бүү харамс. Шинийг илүү бат бөх суурин дээр бос.|өөрчлөлтөөс айх, зайлшгүй зүйлийг хойшлуулах|Удахгүй болох өөрчлөлтийг хойшлуулах гэж оролдож байна.|Зайлшгүй өөрчлөлтийг хойшлуулах тусам хүндэрнэ. Одоо нүүр тулж уулз.
+The Star|Од|YM|найдвар, эдгэрэл, урам зориг|Хүнд үе өнгөрч, найдвар, эдгэрэл ирж байна.|Итгэлээ бүү алд. Мөрөөдлөө үргэлжлүүлэн дага.|урам хугарах, найдвар алдах|Ядарч, итгэл найдвараа алдсан байна.|Өдөр бүр жижиг ч гэсэн баярлах шалтгаан ол. Итгэл аажмаар эргэж ирнэ.
+The Moon|Сар|MM|төөрөгдөл, айдас, далд зүйл|Бүх зүйл харагдаж байгаа шигээ биш. Айдас чинь бодит байдлыг гажуудуулж байж магадгүй.|Баримтаа бүрэн шалгах хүртэл чухал шийдвэр бүү гарга.|төөрөгдөл арилах, үнэн ил болох|Манан арилж, юу болж байгаа нь тодорхой болж эхэлж байна.|Айдсаа нэрлэж хэл. Нэрийг нь мэдсэн айдас хүчээ алддаг.
+The Sun|Нар|YY|баяр баясгалан, амжилт, эрч хүч|Хамгийн эерэг хөзрүүдийн нэг. Амжилт, баяр баясгалан, тодорхой байдал ирнэ.|Өөрийнхөөрөө байж, баяраа хүмүүстэй хуваалц.|түр саатал, хэт өөдрөг байдал|Сайн зүйл ирэх нь тодорхой ч бага зэрэг хойшилж байна.|Тэвчээртэй бай. Нар үүлэн цаана ч гэрэлтсээр байдаг.
+Judgement|Эцсийн шүүлт|YN|сэрэх, дуудлага, шинэ эхлэл|Чухал ухаарал ирж, амьдралын шинэ шат руу дуудаж байна.|Өнгөрснөөсөө сургамж аваад, шинэ эхлэлийн шийдвэрээ гарга.|өөрийгөө буруутгах, дуудлагаа үл тоох|Өнгөрсөн алдаандаа хэт их санаа зовж, өөрийгөө буруутгаж байна.|Өөрийгөө уучил. Алдаа бол сургамж болохоос ял биш.
+The World|Ертөнц|YM|бүрэн гүйцэд байдал, амжилт, мөчлөгийн төгсгөл|Нэг том үе амжилттай дуусч байна. Хөдөлмөр чинь үр дүнгээ өгчээ.|Эхлүүлсэн зүйлээ дуусгаж, амжилтаа тэмдэглэ.|дутуу ажил, дуусгаж чадахгүй байх|Зорилгодоо бараг хүрсэн ч ганц хэсэг нь дутуу үлджээ.|Сүүлийн алхмаа бүү орхи. Дуусгахад тун ойрхон байна.`;
+const MIN={W:`YN|шинэ санаа, урам зориг, эхлэл|Шинэ санаа, хүсэл тэмүүлэл төрж байна. Ямар нэг зүйл эхлэхэд тохиромжтой үе.|Санаагаа хойш тавилгүй, өнөөдрөөс эхлэн хэрэгжүүл.|урам унах, эхлэл хойшлох|Эрч хүч дутаж, эхлэх гэсэн зүйл чинь хойшилсоор байна.|Юу чамайг саатуулж байгааг олоод, жижиг алхмаар эхэл.
+YM|төлөвлөлт, ирээдүйн зорилго, сонголт|Ирээдүйгээ төлөвлөж, дараагийн том алхмаа шийдэх үе.|Том зургаа хараад, тодорхой төлөвлөгөө гарга.|айдас, тав тухтай бүсээсээ гарахгүй байх|Шинэ зүйлд орохоос айж, тав тухтай бүсэндээ үлдэж байна.|Тодорхойгүй байдлаас бүү ай. Төлөвлөгөө төгс байх албагүй.
+YM|тэлэлт, алсын хараа, ахиц|Хүчин чармайлтын үр дүн харагдаж эхэлж байна. Шинэ боломжууд нээгдэж байна.|Алсыг харж, боломжоо тэлэхээс бүү ай.|саатал, хүлээлт биелэхгүй байх|Төлөвлөгөө хүлээснээс удаан явж, урам хугарч байна.|Төлөвлөгөөгөө дахин нягталж, бодит хугацаа тавь.
+YM|баяр, гэр бүл, тогтвортой байдал|Баярлаж тэмдэглэх, ойр дотны хүмүүстэйгээ дулаан цаг өнгөрүүлэх үе.|Амжилтаа ойр дотны хүмүүстэйгээ хамт тэмдэглэ.|гэрийн зөрчил, тогтворгүй байдал|Гэр бүл эсвэл хамт олон дотор хурцадмал байдал бий.|Эв найрамдлыг сэргээхийн тулд эхний алхмыг өөрөө хий.
+NM|өрсөлдөөн, маргаан, зөрчил|Санал зөрөлдөөн, өрсөлдөөн ихтэй үе. Хүн бүр өөр тийш татаж байна.|Ялах гэхээсээ илүү хамтарч ажиллах арга зам хай.|маргаанаас зайлсхийх, эвлэрэх|Зөрчил намжиж байна, эсвэл асуудлаа дотроо дарж байна.|Асуудлаа дарах биш, тайван шулуухан ярилц.
+YN|ялалт, хүлээн зөвшөөрөл, амжилт|Амжилт, бусдын хүлээн зөвшөөрөл ирнэ. Хөдөлмөр чинь үнэлэгдэнэ.|Өөртөө итгэлтэйгээр урагшил. Чи үүнийг хүртэх ёстой.|үнэлэгдэхгүй байх, бардамнал|Хүлээж байсан магтаал, үнэлгээ ирэхгүй байж магадгүй.|Бусдын үнэлгээнээс бүү хамаар. Ахицаа өөрөө үнэл.
+MN|байр сууриа хамгаалах, тэмцэл|Шахалт, сорилт ирж байгаа ч чи давуу байрлалд байна.|Итгэж буй зүйлийнхээ төлөө байр сууриа бат барь.|ядрах, бууж өгөх|Олон талын шахалтад ядарч, бууж өгөх дөхсөн байна.|Бүх тулаанд оролцох шаардлагагүй. Чухлыг нь л сонго.
+YN|хурд, хөдөлгөөн, мэдээ|Үйл явдал хурдацтай өрнөж, хүлээж байсан мэдээ удахгүй ирнэ.|Боломж хурдан ирэх тул цаг алдалгүй шийдвэр гарга.|саатал, бухимдал|Бүх зүйл удааширч, хүлээлт бухимдал төрүүлж байна.|Тэвчээртэй хүлээ. Яарвал алдаа гарна.
+MN|тэсвэр, хамгаалалт, сүүлчийн сорилт|Ядарсан ч зорилгодоо бараг хүрч байна. Энэ бол сүүлчийн сорилт.|Бууж өгөх хэрэггүй. Зорилгодоо хүрэхэд ганцхан алхам дутуу байна.|ядаргаа, хэт сэжиглэх|Хүч чинь барагдаж, хүн бүрийг сэжиглэх болжээ.|Амраад тусламж хүс. Ганцаараа тэмцэх шаардлагагүй.
+NM|ачаалал, хариуцлага, дарамт|Хэт их ачаа, хариуцлагыг ганцаараа үүрч байна.|Ажлаа бусадтай хувааж, заримыг нь орхи.|ачаагаа буулгах|Илүүдэл үүрэг, хариуцлагаа буулгаж эхэлж байна.|«Үгүй» гэж хэлж сур. Бүгдийг чи хийх албагүй.
+YN|сониуч зан, шинэ мэдээ, эрэл хайгуул|Сэтгэл хөдөлгөм мэдээ эсвэл шинэ сонирхол гарч ирнэ.|Сонирхож буй зүйлээ туршаад үз.|тогтворгүй байдал, дутуу орхих|Санаа их боловч аль нь ч хэрэгжихгүй байна.|Нэг зүйлээ сонгоод дуустал нь хий.
+YN|адал явдал, эрч хүч, зоригтой үйлдэл|Зоригтой, шийдэмгий хөдлөх цаг ирлээ.|Эргэлзэлгүй, зоригтой хөдөл.|яаруу зан, тэвчээргүй байдал|Бодолгүй яарах нь алдаа гаргахад хүргэж болно.|Хурдаа сааруулж, хөдлөхөөсөө өмнө нэг бод.
+YM|өөртөө итгэх итгэл, эрч хүч, татах хүч|Өөртөө итгэлтэй, дулаан, хүмүүсийг татсан эрч хүч бий.|Өөрийгөө зоригтой илэрхийл. Чиний гэрэл бусдад урам өгнө.|атаархал, өөртөө итгэлгүй байдал|Өөрийгөө бусадтай харьцуулж, итгэл чинь буурчээ.|Бусдыг биш, өөрийнхөө замыг хар.
+YN|манлайлал, алсын хараа, эзэн байх|Алсын хараатай, шийдэмгий удирдагчийн эрч хүч.|Манлайллыг өөрийн гартаа ав.|дарангуйлал, тэвчээргүй байдал|Бусдаас хэт ихийг шаардаж, тэвчээр алдаж байна.|Тушаахаасаа өмнө бусдыг сонс.`,
+C:`YM|шинэ хайр, сэтгэлийн дүүрэн байдал|Сэтгэлийн шинэ эхлэл. Шинэ хайр, нөхөрлөл, энэрэл орж ирж байна.|Зүрх сэтгэлээ нээлттэй байлга.|сэтгэлээ хаах, хоосрол|Сэтгэлээ хааж, мэдрэмжээ дарж байна.|Эхлээд өөрийгөө хайрлаж сур.
+YN|харилцан хайр, холбоо, түншлэл|Хоёр талын харилцан ойлголцол, гүн холбоо бий.|Энэ холбоогоо үнэлж, бэхжүүл.|салалт, тэнцвэргүй харилцаа|Харилцаанд үл ойлголцол үүсэж, тэнцвэр алдагдсан байна.|Чин сэтгэлээсээ, нээлттэй ярилц.
+YM|нөхөрлөл, баяр, хамт олон|Найз нөхөдтэйгээ хамт баярлаж, хөгжилдөх цаг.|Хайртай хүмүүстэйгээ цугларч, цагийг хамт өнгөрүүл.|хов жив, хэтрүүлэл|Найзуудын дунд хов жив, хурцадмал байдал бий.|Жинхэнэ найз чинь хэн болохыг ялгаж хар.
+NM|уйдал, сэтгэл ханамжгүй байдал|Эргэн тойронд чинь байгаа боломжийг анзаарахгүй байна.|Байгаа зүйлээ дахин харж, үнэл.|шинэ сонирхол, сэргэх|Уйтгараас гарч, шинэ боломжид нээлттэй болж байна.|Ирж буй боломжийг хүлээн ав.
+NM|гуниг, алдагдал, харамсал|Алдсан зүйлдээ гуниглаж, харамсаж байна.|Гуниглах нь зүйн хэрэг. Гэхдээ үлдсэн сайн зүйлсээ бас хар.|эдгэрэх, хүлээн зөвшөөрөх|Гуниг аажмаар намжиж, эдгэрэл эхэлж байна.|Өнгөрснөө уучилж, урагшил.
+YM|дурсамж, хүүхэд нас, хуучин танил|Өнгөрсний дурсамж эсвэл хуучин танил эргэж ирж магадгүй.|Энгийн баяр баясгалан, хүүхэд шиг сониуч занаа сэргээ.|өнгөрсөнд гацах|Өнгөрсөн цагтаа хэт зууралдаж байна.|Өнгөрснийг дурсах сайхан ч, амьдрал одоо өрнөж байгааг бүү март.
+NM|олон сонголт, мөрөөдөл, хуурмаг|Сонголт олон боловч зарим нь зөвхөн гоё мөрөөдөл.|Бодит, хэрэгжих боломжтой сонголтоо ол.|тодорхой болох, шийдэх|Төөрөгдөл арилж, юу хүсэж байгаа чинь тодорхой болж байна.|Нэгийг нь сонгоод, түүндээ төвлөр.
+NM|орхих, утга учир хайх|Сэтгэл ханамж өгөхгүй болсон зүйлээсээ холдох цаг.|Чамд тохирохгүй болсон зүйлийг зоригтой орхи.|явахаас айх, гацах|Явах хэрэгтэйгээ мэдэж байгаа ч айж байна.|Яагаад үлдээд байгаагаа өөрөөсөө шударгаар асуу.
+YM|хүсэл биелэх, сэтгэл ханамж|«Хүслийн хөзөр». Хүсэл чинь биелэх магадлал өндөр.|Хүрсэн зүйлдээ талархаж, баярла.|биелээгүй хүсэл, гадаад гоё байдал|Хүссэн зүйл чинь хүссэнээр чинь болохгүй байж магадгүй. Эсвэл гаднаа сайхан харагдах ч дотроо сэтгэл дутуу байна.|Чи үнэхээр юу хүсэж байгаагаа дахин бод.
+YM|аз жаргал, гэр бүл, эв найрамдал|Гэр бүл, харилцаанд аз жаргал, эв найрамдал бий.|Хайртай хүмүүстэйгээ илүү их цагийг өнгөрүүл.|гэр бүлийн зөрчил, хүлээлт биелэхгүй|Төсөөлж байсан аз жаргал чинь бодит байдалтай зөрж байна.|Төгс байдлыг бүү хүс. Байгаа сайн зүйлээ үнэл.
+YM|сэтгэл хөдөлгөм мэдээ, бүтээлч санаа|Гэнэтийн урилга, сэтгэл хөдөлгөм мэдээ эсвэл бүтээлч санаа ирнэ.|Зөн совин, бүтээлч санаагаа сонс.|хэт мэдрэмтгий байдал, бүтээлч гацаа|Сэтгэл хөдлөл тогтворгүй, өчүүхэн зүйлд гомддог болжээ.|Мэдрэмжээ хүлээн зөвшөөр, гэхдээ тэдэнд бүү автаарай.
+YN|романтик санал, урилга|Сэтгэлийн санал, хайрын урилга ирж магадгүй.|Зүрхээ дагаж, мэдрэмжээ илэрхийл.|хоосон амлалт, хэт мөрөөдөмтгий|Гоё үг их, бодит үйлдэл бага байна.|Хүний үгэнд биш, үйлдэлд нь итгэ.
+YM|энэрэл, зөн совин, халамж|Мэдрэмжтэй, бусдыг ойлгодог, халамжтай эрч хүч.|Энэрэнгүй бай, гэхдээ өөрийн хил хязгаарыг тогтоо.|сэтгэлийн ядаргаа, хэт хамаарал|Бусдын асуудлыг хэт их үүрч, сэтгэлээрээ ядарчээ.|Эхлээд өөрийгөө асар.
+YM|тайван, ухаалаг, сэтгэлийн тэнцвэр|Сэтгэл хөдлөл ба ухаан хоёр тэнцвэртэй байна.|Тайван, ухаалгаар хандвал зөв шийдэл олдоно.|сэтгэлээ дарах, бусдыг удирдах|Сэтгэлээ дарж, эсвэл түүгээрээ бусдыг удирдахыг оролдож байна.|Мэдрэмжээ шулуухан, эрүүл замаар илэрхийл.`,
+S:`YN|тодорхой бодол, үнэн, шийдвэр|Бодол санаа тодорхой болж, үнэн ил гарна.|Үнэнээ шулуухан хэлж, шийдвэрээ гарга.|будлиан, буруу мэдээлэл|Бодол санаа будлиантай, мэдээлэл дутуу байна.|Шийдэхээсээ өмнө мэдээллээ нягтал.
+MM|шийдвэргүй байдал, гацаа|Хоёр сонголтын дунд гацаж, шийдэхээс зайлсхийж байна.|Нүдээ нээж, баримтыг шударгаар хар.|үнэн ил болох, шийдэх цаг|Нуугдаж байсан мэдээлэл ил болж, шийдэх цаг иржээ.|Хойшлуулахаа больж, шийдвэрээ гарга.
+NM|зүрх шархлах, гуниг|Сэтгэлийн шарх, урам хугарал.|Өвдөлтөө нуулгүй мэдэр. Энэ бол эдгэрэх эхний алхам.|эдгэрэх, уучлах|Шарх аажмаар эдгэрч байна.|Өнгөрснийг тавьж явуул.
+MM|амралт, хүч сэргээх|Хүч тэнхээгээ сэргээх, амрах цаг.|Амар. Яаран шийдэх шаардлагагүй.|ядаргаа, дахин хөдөлгөөнд орох|Хэт ядарсан байна, эсвэл амралтын дараа дахин хөдөлж эхэлж байна.|Биеийнхээ дохиог сонс.
+NM|зөрчил, хохиролтой ялалт|Ялсан ч гэсэн их зүйл алдаж магадгүй.|Бүх маргаанд ялах шаардлагагүй.|эвлэрэх, уучлал|Зөрчлөө дуусгах хүсэл төрж байна.|Эвлэрлийг эхэлж санал болго.
+YM|шилжилт, хүнд үеэс гарах|Хүнд үеэс гарч, илүү тайван тийш шилжиж байна.|Хуучин асуудлаа ардаа орхиод урагшил.|шилжиж чадахгүй байх|Хуучин асуудал араас чинь дагасаар байна.|Эхлээд асуудлаа шийд. Дараа нь урагшил.
+NN|заль мэх, нууц|Хэн нэгэн бүрэн үнэнч биш байж магадгүй.|Болгоомжтой, ухаалаг бай.|үнэн ил болох, гэмших|Нууц ил болж, ухамсрын зовлон төрж байна.|Үнэнч бай. Үнэн эцэстээ ил болдог.
+NM|хязгаарлалт, айдас|Өөрийн айдас чамайг хорьж байна.|Гарц бий. Чамайг барьж буй зүйл бол айдас.|чөлөөлөгдөх, шинэ өнцөг|Хязгаарлалтаас гарч, шинэ өнцгөөс харж эхэлж байна.|Эхний жижиг алхмаа хий.
+NM|санаа зоволт, нойргүйдэл|Санаа зоволт чинь бодит байдлаас хамаагүй томорчээ.|Санаа зоволтоо итгэлтэй хүнтэйгээ хуваалц.|найдвар, айдас буурах|Хамгийн хүнд хэсэг өнгөрч байна.|Тусламж хүсэхээс бүү ай.
+NM|төгсгөл, ёроолдоо хүрэх|Хүнд үе төгсгөлдөө ирлээ. Цаашид зөвхөн дээшээ.|Төгсгөлийг хүлээн зөвшөөр. Шинэ өдөр заавал ирнэ.|сэргэх, дахин босох|Хамгийн муу үе өнгөрч, сэргэлт эхэлж байна.|Аажмаар ч гэсэн дахин бос.
+MN|сониуч зан, суралцах|Мэдээлэл цуглуулж, суралцах үе.|Асуулт асууж, сайн судал.|хов жив, бодолгүй үг|Бодолгүй хэлсэн үг маргаан үүсгэж болно.|Ярихаасаа өмнө бод.
+YN|хурд, амбиц, шууд үйлдэл|Зорилго руугаа хурдтай, шийдэмгий давшиж байна.|Шийдэмгий хөдөл.|бодолгүй байдал, түрэмгий зан|Яарснаасаа болж бусдыг гомдоож болно.|Хурдаа хянаж, үгээ зөөлрүүл.
+MN|ухаалаг, бие даасан, шударга|Ухаалаг, бие даасан, шударга бодол давамгайлж байна.|Сэтгэл хөдлөлөөр биш, ухаанаараа шийд.|хүйтэн хандлага, хатуу шүүмжлэл|Хэт хатуу, хүйтэн хандаж байна.|Үнэнийг хэл, гэхдээ энэрэлтэйгээр.
+YN|оюун ухаан, эрх мэдэл, үнэн|Логиктой, шударга шийдвэр гаргах цаг.|Баримтад тулгуурлаж шийд.|эрх мэдлээ буруу ашиглах|Оюун ухаанаа бусдыг дарахад ашиглаж байна.|Ёс зүйгээ бүү алд.`,
+P:`YN|шинэ боломж, мөнгө, баялаг|Санхүү эсвэл ажлын шинэ боломж гарч ирнэ.|Энэ боломжийг бодитоор ашигла.|алдсан боломж, төлөвлөгөөгүй байдал|Боломж хий дэмий өнгөрч магадгүй.|Санхүүгээ сайн төлөвлө.
+MN|тэнцвэр, олон ажил|Олон зүйлийг нэгэн зэрэг зохицуулж байна.|Чухлаас нь эхэлж, ажлаа эрэмбэл.|хэт ачаалал|Бүх зүйлийг амжуулж чадахгүй байна.|Цөөн зүйлд төвлөр.
+YM|хамтын ажил, ур чадвар|Багаар ажиллах нь амжилтад хүргэнэ.|Бусадтай хамтар.|багийн зөрчил|Хамтын ажил уялдаа муутай байна.|Хэн юу хийхийг тодорхой хуваарил.
+MN|хадгалах, хяналт, аюулгүй байдал|Байгаа зүйлээ хамгаалж, хадгалж байна.|Хадгал, гэхдээ хэт харамч бүү бол.|харамч зан эсвэл үрэлгэн байдал|Мөнгө, эд хөрөнгөтэй харьцах харьцаа чинь тэнцвэргүй байна.|Санхүүгийн тэнцвэрээ ол.
+NM|хомсдол, санхүүгийн хүндрэл|Санхүү эсвэл сэтгэлийн хувьд хүнд, дэмжлэг дутсан үе.|Тусламж хүсэхээс бүү ич.|сэргэх, хүнд үе дуусах|Хүнд үеэс гарч эхэлж байна.|Санал болгож буй тусламжийг хүлээн ав.
+YM|өглөг, хуваалцах|Өгөх ба авахын тэнцвэр. Тусламж ирнэ, эсвэл чи бусдад тусална.|Өгөөмөр бай.|өр, нэг талын харилцаа|Өгөх, авах хоёрын тэнцвэр алдагджээ.|Болзолтой тусламжаас болгоомжил.
+MN|тэвчээр, урт хугацааны хөрөнгө оруулалт|Тарьсан үр ургаж байна. Гэхдээ ургац хураах цаг хараахан болоогүй.|Үр дүнгээ тэвчээртэй хүлээ.|үр дүнгүй хөдөлмөр|Их хөдөлмөр гаргаж байгаа ч үр дүн нь харагдахгүй байна.|Арга барилаа дахин үнэл.
+YM|хичээл зүтгэл, дадлага, ур чадвар|Ажилдаа гаршиж, ахиц гарч байна.|Тогтмол хичээлээ үргэлжлүүл.|төгс төгөлдөр үзэл, уйтгар|Ажил уйтгартай эсвэл хэт нарийн ширийн болжээ.|Ажлынхаа утга учрыг дахин ол.
+YM|бие даасан байдал, тав тух, амжилт|Өөрийн хөдөлмөрөөр тав тухтай амьдрал бүтээжээ.|Хүрсэн амжилтаасаа таашаал ав.|хамаарал, хэт ажиллах|Бие даасан байдал чинь алдагдаж байна.|Өөртөө дахин хөрөнгө оруул.
+YM|өв, урт хугацааны баялаг, гэр бүл|Урт хугацааны, тогтвортой амжилт.|Ирээдүйдээ зориулж бүтээ.|гэр бүлийн санхүүгийн маргаан|Өв хөрөнгө, гэр бүлийн мөнгөнөөс болж зөрчил үүсчээ.|Урт хугацааны төлөвлөгөөгөө нягтал.
+YM|суралцах, шинэ боломж|Ажил, сургалтын шинэ эхлэл.|Шинэ ур чадвар сур.|залхуурал, ахиц гарахгүй байх|Төлөвлөгөө байгаа ч хэрэгждэггүй.|Жижиг алхмаас эхэл.
+YN|хичээнгүй, найдвартай, тогтвортой|Аажмаар ч гэсэн баттай урагшилна.|Тогтмол, тууштай бай.|гацаа, уйтгар|Хэт удааширч, нэг цэгтээ гацжээ.|Өдөр тутмын хэвшлээ шинэчил.
+YM|халамж, практик, тав тух|Гэр бүл, санхүүгээ ухаалаг зохицуулж байна.|Бусдыг асрахын зэрэгцээ өөрийгөө ч бүү март.|тэнцвэр алдагдах|Бусдыг асарсаар байгаад өөрийгөө мартжээ.|Ажил, амьдралын тэнцвэрээ сэргээ.
+YN|баялаг, тогтвортой байдал, бизнес|Санхүүгийн тогтвортой амжилт.|Ухаалаг хөрөнгө оруулалт хий.|шунал, мөнгөнд хэт анхаарах|Мөнгө, эд хөрөнгөнд хэт автжээ.|Мөнгөнөөс гадна чухал зүйлсээ сана.`};
+const D=[];
+MAJ.split('\n').forEach((l,i)=>{const f=l.split('|');D.push({id:'M'+i,s:'M',en:f[0],mn:f[1],num:ROM[i],y:f[2],u:[f[3],f[4],f[5]],r:[f[6],f[7],f[8]]})});
+for(const s of 'WCSP'){MIN[s].split('\n').forEach((l,i)=>{const f=l.split('|');D.push({id:s+i,s,en:RANKEN[i]+' of '+SEN[s],mn:SUIT[s][1]+' '+RANK[i],num:i<10?(i?String(i+1):'Туз'):RANK[i],y:f[0],u:[f[1],f[2],f[3]],r:[f[4],f[5],f[6]],court:i>9})})}
+
+const byId=Object.fromEntries(D.map(c=>[c.id,c]));
+const img=id=>`img/${id}.webp`;
+const YN={Y:['Тийм','var(--yes)',1],N:['Үгүй','var(--no)',-1],M:['Магадгүй','var(--may)',0]};
+const esc=t=>String(t).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const yv=(c,r)=>c.y[r?1:0];
+const ln=(c,r)=>{const m=r?c.r:c.u;return{kw:m[0],txt:m[1],adv:m[2]}};
+const tag=v=>`<span class="tag" style="background:${YN[v][1]}">${YN[v][0]}</span>`;
+const nm=(c,r)=>esc(c.mn)+(r?' (урвуу)':'');
+const lc=t=>t.charAt(0).toLowerCase()+t.slice(1);
+const $=id=>document.getElementById(id);
+
+const blank=n=>Array.from({length:n},()=>({id:null,r:false}));
+let st={mode:'yn',q:'',yn:blank(3),adv:blank(3)};
+try{const s=JSON.parse(localStorage.getItem('tarotMerge4')||'null');if(s&&s.yn&&s.adv)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem('tarotMerge4',JSON.stringify(st))}catch(e){}};
+const cur=()=>st.mode==='yn'?st.yn:st.adv;
+const roles=()=>st.mode==='adv'?[['Одоо','Байдал'],['Анхаарах','Саад'],['Зөвлөгөө','Юу хийх']]:
+ (st.yn.length===1?[['Хариу','Тийм эсвэл үгүй']]:st.yn.map((_,i)=>[(i+1)+'-р хөзөр','Санал']));
+
+let busy=false;
+const BACK='<svg viewBox="0 0 70 120" aria-hidden="true"><use href="#cardback"/></svg>';
+function renderSlots(flip){
+ const L=cur(),R=roles();
+ $('slots').innerHTML=L.map((x,i)=>{const c=x.id&&byId[x.id];return `<div class="slot"><div class="role">${R[i][0]}${R[i][1]?`<small>${R[i][1]}</small>`:''}</div>
+  <button class="cw${c&&!flip?' up':''}" data-i="${i}" ${c?'':'tabindex="-1"'} aria-label="${c?esc(c.mn)+' — дэлгэрэнгүй':'Хөзөр (нүүр доошоо)'}"><span class="back">${BACK}</span><span class="front">${c?`<img src="${img(c.id)}" alt="${esc(c.en)}" class="${x.r?'r':''}">`:''}</span></button>
+  <div class="cname">${c&&!flip?esc(c.mn):'&nbsp;'}</div><div class="ori">${c&&!flip?(x.r?'↓ Урвуу':'↑ Шулуун'):'&nbsp;'}</div></div>`}).join('');
+ $('mYN').setAttribute('aria-pressed',st.mode==='yn');$('mFree').setAttribute('aria-pressed',st.mode==='adv');
+ $('cnt').hidden=st.mode!=='yn';$('cnt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===st.yn.length));
+ $('draw').textContent=L.some(x=>x.id)?'Дахин татах':'Хөзөр татах';
+ if(!flip)renderOut();save();
+}
+function verdictBox(v,pos,sub){return `<div class="vd" data-v="${v}"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl">Хариу</div><div class="fuse" aria-hidden="true"><i></i><i></i></div></div><div class="big" style="--vc:${YN[v][1]}">${YN[v][0]}</div><div><div class="meter"><b style="left:${Math.max(0,pos-14)}%;width:28%"></b><i style="left:${pos}%"></i></div><div class="ml"><span>Үгүй</span><span>Магадгүй</span><span>Тийм</span></div></div>${sub?`<div>${sub}</div>`:''}</div>`}
+function rows(L,labs){return L.map(({c,r},i)=>{const m=ln(c,r);return `<div class="row"><img src="${img(c.id)}" class="${r?'r':''}" alt=""><div><p><b>${labs?labs[i]+' — ':''}${nm(c,r)}</b> ${tag(yv(c,r))}</p><p class="note">${esc(m.kw)}</p><p>${esc(m.txt)}</p></div></div>`}).join('')}
+const AREA={W:['ажил, хүсэл тэмүүлэл, бүтээлч байдал','Өнөөдөр санаагаа ганц жижиг алхмаар ч болов хэрэгжүүл.','Надад үнэхээр урам өгдөг зүйл юу вэ?'],
+ C:['сэтгэл хөдлөл, хайр, харилцаа','Итгэдэг нэг хүндээ мэдрэмжээ нээлттэй хэл.','Зүрх минь үнэндээ юу хүсэж байна вэ?'],
+ S:['бодол санаа, шийдвэр, үнэн','Бодлоо цаасан дээр бичээд, баримт ба айдсаа ялгаж хар.','Миний аль бодол баримт, аль нь айдас вэ?'],
+ P:['мөнгө, ажил, өдөр тутмын амьдрал','Санхүү эсвэл өдрийн дэглэмдээ нэг бодит, жижиг өөрчлөлт хий.','Би урт хугацаанд юуг бүтээхийг хүсэж байна вэ?'],
+ M:['амьдралын том сургамж, чухал эргэлт','Өнөөдөр яаран шийдэх биш, энэ асуудлыг том зургаар нь харж эргэцүүл.','Энэ нөхцөл байдал надад юу заах гэж байна вэ?']};
+const first=kw=>kw.split(',')[0].trim();
+function renderOut(){
+ const all=cur(), L=all.filter(x=>x.id).map(x=>({c:byId[x.id],r:x.r}));
+ if(L.length<all.length||!L.length){$('out').innerHTML=`<div class="empty">Асуултаа бодоод «Хөзөр татах» товчийг дар. Хөзрүүд санамсаргүйгээр гарч ирнэ.</div>`;return}
+ if(st.mode==='yn'){
+  let sc=0,w=0;const cnt={Y:0,N:0,M:0};
+  L.forEach(({c,r})=>{const k=c.s==='M'?2:1,v=yv(c,r);sc+=YN[v][2]*k;w+=k;cnt[v]++});
+  const ra=sc/w,v=ra>.2?'Y':ra<-.2?'N':'M',strong=Math.abs(ra)>=.65;
+  let sub;
+  if(L.length===1){
+   const {c,r}=L[0];
+   sub=v==='Y'?'Хөзөр «тийм» гэж хариулж байна.':v==='N'?'Хөзөр «үгүй» гэж хариулж байна.':'Хөзөр тодорхой хариу өгөхгүй байна. Үр дүн чиний цаашдын алхмаас хамаарна.';
+   if(r&&yv(c,false)==='Y'&&v!=='Y')sub+=` ${c.mn} шулуун гарвал «тийм» гэсэн утгатай. Урвуу гарсан тул «одоохондоо биш» эсвэл «нөхцөлтэй тийм» гэж ойлгоорой.`;
+  }else{
+   sub=v==='Y'?(strong?'Хөзрүүд итгэлтэйгээр «тийм» гэж байна.':'Хариу «тийм» тал руугаа хазайж байна.'):
+    v==='N'?(strong?'Хөзрүүд тодорхой «үгүй» гэж байна.':'Хариу «үгүй» тал руугаа хазайж байна.'):
+    'Хөзрүүдийн санал хуваагдсан. Үр дүн чиний цаашдын алхмаас хамаарна.';
+  }
+  const tally=L.length>1?`<div style="margin-top:4px">${['Y','N','M'].filter(k=>cnt[k]).map(k=>`<span class="pill">${YN[k][0]}: ${cnt[k]}</span>`).join('')}</div>`:'';
+  $('out').innerHTML=verdictBox(v,Math.round(50+ra*42),`<b>${esc(sub)}</b>${tally}`)+
+   `<div class="mix"><div class="lbl">${L.length===1?'Хөзрийн утга':'Хөзөр бүрийн санал'}</div>${rows(L,L.length>1?L.map((_,i)=>(i+1)+'-р'):null)}${L.some(x=>x.c.s==='M')&&L.length>1?'<p class="note">Их Аркана хөзөр илүү хүчтэй тул хоёр дахин жинтэй тооцсон.</p>':''}</div>`;
+  return;
+ }
+ const [a,b,c]=L,la=ln(a.c,a.r),lb=ln(b.c,b.r),lz=ln(c.c,c.r);
+ let sc=0;L.forEach(({c,r})=>sc+=YN[yv(c,r)][2]);
+ const tv=sc>=2?'Y':sc<=-1?'N':'M';
+ const tone={Y:['Энерги чиний талд','Ерөнхийдөө эерэг үе байна. Боломж нээлттэй, түүнийг зөв ашиглах л чухал.'],
+  N:['Сорилттой үе','Одоохондоо хэцүү санагдаж байгаа ч энэ үе чамд чухал зүйл заах гэж байна.'],
+  M:['Шилжилтийн үе','Бүх зүйл хөдөлгөөнтэй, тодорхойгүй байна. Гэхдээ аль зүг рүү явахаа чи өөрөө сонгоно.']}[tv];
+ const bPos=!b.r&&yv(b.c,false)==='Y';
+ const bNote=b.r?'Урвуу гарсан тул саад нь гаднаас бус, өөрөөс чинь ирж байж магадгүй.':bPos?'Эерэг хөзөр энэ байрлалд гарвал тухайн чанараа хэтрүүлэхгүй байхыг сануулдаг.':'';
+ const el={};L.forEach(({c})=>el[c.s]=(el[c.s]||0)+1);
+ const top=Object.entries(el).sort((x,y)=>y[1]-x[1])[0];
+ const theme=top[1]>=2?`Гурван хөзрийн ${top[1]} нь ${top[0]==='M'?'Их Арканы':SUIT[top[0]][1]} хөзөр байна. Тэгэхээр энэ асуудлын гол сэдэв нь ${AREA[top[0]][0]}.`
+  :'Гурван хөзөр гурван өөр төрлөөс гарсан. Асуудал амьдралын хэд хэдэн талыг зэрэг хамарч байна.';
+ const rev=L.filter(x=>x.r).length;
+ const revN=rev>=2?'Ихэнх хөзөр урвуу гарсан. Энэ нь саад гаднаас бус, өөрийн чинь эргэлзээ, айдсаас үүдэж байж магадгүйг илтгэнэ.':'';
+ const sum=`Одоо чиний амьдралд «${first(la.kw)}» гол сэдэв болж байна. Харин «${first(lb.kw)}» гэдэг зүйлд анхаарах хэрэгтэй. Тиймээс зөвлөгөөний хөзөр ${c.c.mn} ингэж хэлж байна: ${lz.adv}`;
+ const act=AREA[c.c.s];
+ $('out').innerHTML=`<div class="vd" data-v="${tv}"><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl">Ерөнхий энерги</div><div class="fuse" aria-hidden="true"><i></i><i></i></div></div>
+  <div class="big2" style="margin:0;font-size:clamp(28px,7vw,40px)">${tone[0]}</div><p style="margin:0">${tone[1]}</p></div>
+  <div class="story">
+   <div class="st"><img src="${img(a.c.id)}" class="${a.r?'r':''}" alt=""><div><div class="lbl">Одоо — ${nm(a.c,a.r)}</div><p>${esc(la.txt)}</p></div></div>
+   <div class="st"><img src="${img(b.c.id)}" class="${b.r?'r':''}" alt=""><div><div class="lbl">Анхаарах зүйл — ${nm(b.c,b.r)}</div><p>${esc(lb.txt)}</p>${bNote?`<p class="note">${esc(bNote)}</p>`:''}</div></div>
+  </div>
+  <div class="adv"><svg class="rose" viewBox="0 0 160 150" aria-hidden="true"><use href="#rose"/></svg><div class="lbl">Зөвлөгөө — ${nm(c.c,c.r)}</div><p class="say">${esc(lz.adv)}</p><p style="margin:8px 0 0;color:var(--mute)">Хөзрийн утга: ${esc(lz.txt)}</p></div>
+  <div class="mix"><div class="lbl">Нэгтгээд хэлбэл</div><p>${esc(sum)}</p><p>${esc(theme)}</p>${revN?`<p>${esc(revN)}</p>`:''}</div>
+  <div class="todo">
+   <div><div class="lbl">Өнөөдөр хийх нэг алхам</div><p class="say2">${esc(act[1])}</p></div>
+   <div><div class="lbl">Өөрөөсөө асуу</div><p class="say2 hw">${esc(act[2])}</p></div>
+  </div>`;
+}
+/* sheet */
+let pickFor=null,fs='all';
+const chipsH=()=>[['all','Бүгд'],['M','Их Аркана'],['W','Саваа'],['C','Аяга'],['S','Сэлэм'],['P','Зоос']].map(([k,t])=>`<button class="chip" data-k="${k}" aria-pressed="${k===fs}">${t}</button>`).join('');
+const match=(c,q)=>(fs==='all'||c.s===fs)&&(!q||[c.mn,c.en,...c.u,...c.r].join(' ').toLowerCase().includes(q));
+const gridH=q=>{const L=D.filter(c=>match(c,q));return L.length?L.map(c=>`<button class="gc" data-id="${c.id}"><img loading="lazy" src="${img(c.id)}" alt="${esc(c.en)}"><span>${esc(c.mn)}</span></button>`).join(''):'<p class="note">Олдсонгүй.</p>'};
+function openSheet(t,h){$('sht').textContent=t;$('sb').innerHTML=h;$('ov').hidden=false;$('sb').scrollTop=0;$('cls').focus()}
+const closeSheet=()=>{$('ov').hidden=true;pickFor=null};
+$('cls').onclick=closeSheet;$('ov').onclick=e=>{if(e.target===$('ov'))closeSheet()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeSheet()});
+function openPicker(i){pickFor=i;openSheet('Хөзөр сонгох',`<div class="f"><input id="pq" type="search" placeholder="Нэрээр хайх" aria-label="Хайх"></div><div class="f" id="pch">${chipsH()}</div><div class="grid" id="pg">${gridH('')}</div>`)}
+function openDetail(id,r=false){const c=byId[id];const body=rv=>{const m=ln(c,rv);return `<div class="seg"><button data-dr="0" aria-pressed="${!rv}">↑ Шулуун</button><button data-dr="1" aria-pressed="${rv}">↓ Урвуу</button></div>
+ <p>Тийм/Үгүй: ${tag(yv(c,rv))}</p><p class="note">${esc(m.kw)}</p><p>${esc(m.txt)}</p><p><b>Зөвлөгөө:</b> ${esc(m.adv)}</p>`};
+ openSheet(c.mn,`<div class="det"><img id="dimg" src="${img(c.id)}" alt="${esc(c.en)}" class="${r?'r':''}"><div><p class="note" style="margin-top:0">${esc(c.en)}${c.s!=='M'?' · '+SUIT[c.s][0]+' ('+SUIT[c.s][2]+')':' · Их Аркана '+c.num}</p><div id="dbody">${body(r)}</div></div></div>`);
+ $('sb').onclick=e=>{const d=e.target.closest('[data-dr]');if(d){const rv=d.dataset.dr==='1';$('dbody').innerHTML=body(rv);$('dimg').className=rv?'r':''}
+ };
+}
+$('sb').addEventListener('input',e=>{if(e.target.id==='pq')$('pg').innerHTML=gridH(e.target.value.trim().toLowerCase())});
+$('sb').addEventListener('click',e=>{if(pickFor===null)return;const ch=e.target.closest('.chip');if(ch){fs=ch.dataset.k;$('pch').innerHTML=chipsH();$('pg').innerHTML=gridH(($('pq').value||'').trim().toLowerCase());return}
+ const g=e.target.closest('.gc');if(g){cur()[pickFor]={id:g.dataset.id,r:false};closeSheet();renderSlots()}});
+
+/* read view events */
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
+async function drawCards(){
+ if(busy)return;busy=true;$('draw').disabled=true;$('draw').textContent='Холиж байна…';
+ const L=cur();L.forEach(x=>{x.id=null});renderSlots(true);$('out').innerHTML='<div class="empty">Хөзрүүдийг холиж байна…</div>';
+ $('slots').querySelectorAll('.cw').forEach(w=>w.style.visibility='hidden');buildDeck();deck.classList.add('busy');deck.scrollIntoView({behavior:still?'auto':'smooth',block:'center'});await wait(250);
+ riffle();await shuffleAnim();
+ const ids=D.map(c=>c.id);for(let k=ids.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[ids[k],ids[j]]=[ids[j],ids[k]]}
+ L.forEach((x,k)=>{x.id=ids[k];x.r=Math.random()<.4});renderSlots(true);
+ const ws=[...$('slots').querySelectorAll('.cw')];ws.forEach(w=>w.style.visibility='hidden');
+ for(const w of ws){dealS();await dealTo(w);await wait(60)}
+ await wait(250);
+ for(let k=0;k<ws.length;k++){await wait(420);flipS();ws[k].classList.add('up');const x=L[k],cc=byId[x.id],s=ws[k].parentElement;s.querySelector('.cname').textContent=cc.mn;s.querySelector('.ori').textContent=x.r?'↓ Урвуу':'↑ Шулуун'}
+ await wait(550);renderOut();chime();buildDeck();save();busy=false;$('draw').disabled=false;$('draw').textContent='Дахин татах';
+ $('ansStep').scrollIntoView({behavior:still?'auto':'smooth'});
+}
+/* sound: card riffle, flip, chime (Web Audio, no files) */
+let AC=null,noiseBuf=null,OUT=null,WET=null,sndOn=true;
+try{sndOn=localStorage.getItem('tarotSnd')!=='0'}catch(e){}
+function ac(){if(!sndOn)return null;try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate;noiseBuf=AC.createBuffer(1,n,n);const d=noiseBuf.getChannelData(0);let b=0;for(let i=0;i<n;i++){b=.55*b+.45*(Math.random()*2-1);d[i]=b}
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;OUT=AC.createGain();OUT.gain.value=.55;OUT.connect(lp).connect(AC.destination);
+  try{const L=Math.floor(n*.7),ir=AC.createBuffer(2,L,n);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2)}
+   const cv=AC.createConvolver();cv.buffer=ir;WET=AC.createGain();WET.gain.value=.22;WET.connect(cv).connect(lp)}catch(e){WET=null}}
+ if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function burst(t,dur,f,q,vol,pan=0,type='bandpass'){const a=AC,s=a.createBufferSource();s.buffer=noiseBuf;const fl=a.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.004,dur/4));g.gain.exponentialRampToValueAtTime(.0004,t+dur);
+ let node=s.connect(fl).connect(g);if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;node=node.connect(p)}node.connect(OUT);if(WET)node.connect(WET);s.start(t,Math.random()*.8);s.stop(t+dur+.03)}
+function swish(t,dur,f0,f1,vol,pan=0){const a=AC,s=a.createBufferSource();s.buffer=noiseBuf;const fl=a.createBiquadFilter();fl.type='bandpass';fl.Q.value=.8;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+dur*.35);g.gain.exponentialRampToValueAtTime(.0004,t+dur);
+ let node=s.connect(fl).connect(g);if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;node=node.connect(p)}node.connect(OUT);if(WET)node.connect(WET);s.start(t,Math.random()*.5);s.stop(t+dur+.03)}
+/* one click per falling card, synced with the riffle animation (22 cards, 24ms apart) */
+function riffle(){const a=ac();if(!a)return;const t0=a.currentTime+.03;
+ for(let r=0;r<2;r++){const b=t0+r*1.06;
+  swish(b,.26,900,2200,.05,-.3);swish(b+.02,.26,900,2200,.05,.3);
+  for(let pos=0;pos<22;pos++){const tt=b+.24+pos*.024+(Math.random()-.5)*.004,env=Math.sin(Math.PI*(pos+1)/23);
+   burst(tt,.014+Math.random()*.008,2300+Math.random()*1400,2.2,(.05+.06*env)*(.85+Math.random()*.3),pos%2?.35:-.35)}
+  swish(b+.24+22*.024,.22,2600,700,.045,0)}}
+function flipS(){const a=ac();if(!a)return;const t=a.currentTime+.01;swish(t,.14,2600,1100,.05);burst(t+.11,.02,3000,2,.07)}
+function dealS(){const a=ac();if(!a)return;const t=a.currentTime+.01;swish(t,.4,700,2600,.045);burst(t+.44,.025,2200,1.6,.06)}
+function chime(){const a=ac();if(!a)return;const t=a.currentTime+.05;[523.25,783.99].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;const st=t+i*.14;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.05,st+.06);g.gain.exponentialRampToValueAtTime(.0004,st+1.6);o.connect(g).connect(OUT);o.start(st);o.stop(st+1.7)})}
+function sndBtn(){const b=$('snd');b.setAttribute('aria-pressed',sndOn);b.setAttribute('aria-label',sndOn?'Дуу унтраах':'Дуу асаах');b.querySelector('.w').style.display=sndOn?'':'none';b.querySelector('.x2').style.display=sndOn?'none':''}
+$('snd').onclick=()=>{sndOn=!sndOn;try{localStorage.setItem('tarotSnd',sndOn?'1':'0')}catch(e){}sndBtn();if(sndOn)flipS()};sndBtn();
+/* deck: split, riffle, deal */
+const DK=22,deck=$('deck');
+const stackT=i=>`translate(${((i*37)%3-1)*.6}px,${-i*.9}px)`;
+function buildDeck(){deck.innerHTML=Array.from({length:DK},(_,i)=>`<div class="dk" style="transform:${stackT(i)};z-index:${i}">${BACK}</div>`).join('');deck.classList.remove('busy')}
+function mv(el,to,o){const fr=el.style.transform||'none';const an=el.animate([{transform:fr},{transform:to}],{fill:'forwards',...o});return an.finished.then(()=>{el.style.transform=to;an.cancel()})}
+async function shuffleAnim(){
+ if(still)return;let cs=[...deck.children];const half=DK/2;
+ for(let round=0;round<2;round++){
+  await Promise.all(cs.map((c,i)=>{const L=i<half,j=L?i:i-half;return mv(c,`translate(${L?-58:58}px,${-j*.9+4}px) rotate(${L?-9:9}deg)`,{duration:240,easing:'cubic-bezier(.3,.7,.3,1)'})}));
+  const order=[];for(let k=0;k<half;k++)order.push(k,k+half);
+  await Promise.all(order.map((i,pos)=>{const c=cs[i];return new Promise(r=>setTimeout(()=>{c.style.zIndex=pos;mv(c,`translate(${((pos*37)%3-1)*.6}px,${-pos*.9}px) rotate(${(Math.random()-.5)*5}deg)`,{duration:150,easing:'ease-in'}).then(r)},pos*24))}));
+  order.forEach(i=>deck.appendChild(cs[i]));cs=[...deck.children];
+  await Promise.all(cs.map((c,i)=>mv(c,stackT(i),{duration:120,easing:'ease-out'})));
+ }
+}
+function dealTo(cw){return new Promise(res=>{const top=deck.lastElementChild;if(!top||still){cw.style.visibility='visible';return res()}
+ const r1=top.getBoundingClientRect(),r2=cw.getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.innerHTML=BACK;
+ Object.assign(f.style,{left:r1.left+'px',top:r1.top+'px',width:r1.width+'px',height:r1.height+'px'});document.body.appendChild(f);top.remove();
+ const an=f.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${(r2.left-r1.left)*.5}px,${(r2.top-r1.top)*.5-40}px) rotate(-8deg) scale(${(1+r2.width/r1.width)/2})`},{transform:`translate(${r2.left-r1.left}px,${r2.top-r1.top}px) scale(${r2.width/r1.width},${r2.height/r1.height})`}],{duration:460,easing:'cubic-bezier(.4,.1,.2,1)'});
+ an.finished.then(()=>{cw.style.visibility='visible';f.remove();res()})})}
+deck.onclick=()=>drawCards();
+$('draw').onclick=drawCards;
+$('slots').addEventListener('click',e=>{const w=e.target.closest('.cw.up');if(w){const x=cur()[w.dataset.i];openDetail(x.id,x.r)}});
+$('mYN').onclick=()=>{if(busy)return;st.mode='yn';renderSlots()};$('mFree').onclick=()=>{if(busy)return;st.mode='adv';renderSlots()};
+$('cnt').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;st.yn=blank(+b.dataset.n);renderSlots()};
+function renderQ(){const q=(st.q||'').trim();$('qecho').hidden=!q;$('qecho').textContent=q?'«'+q+'»':''}
+$('qq').value=st.q||'';$('qq').oninput=()=>{st.q=$('qq').value;save();renderQ()};
+
+/* library */
+function show(v){[['read','vRead','tRead'],['lib','vLib','tLib'],['arc','vArc','tArc']].forEach(([k,s,b])=>{$(s).hidden=k!==v;$(b).setAttribute('aria-selected',k===v)});window.scrollTo(0,0)}
+$('tRead').onclick=()=>show('read');$('tLib').onclick=()=>{show('lib');renderLib()};$('tArc').onclick=()=>show('arc');
+let lfs='all';
+function renderLib(){const q=$('q').value.trim().toLowerCase();const keep=fs;fs=lfs;$('chips').innerHTML=chipsH();$('grid').innerHTML=gridH(q);fs=keep}
+$('q').oninput=renderLib;
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(b){lfs=b.dataset.k;renderLib()}};
+$('grid').onclick=e=>{const g=e.target.closest('.gc');if(g)openDetail(g.dataset.id)};
+$('out').addEventListener('click',e=>{const im=e.target.closest('.row img');if(im){const i=[...$('out').querySelectorAll('.row img')].indexOf(im);const x=cur().filter(y=>y.id)[i];openDetail(x.id,x.r)}});
+
+/* my arcana */
+const ARC=[
+['Чөлөөт аялагч','Шинэ зүйлд айдасгүй, сониуч, хөнгөн зантай. Амьдралыг нэг том адал явдал гэж хардаг бөгөөд тогтсон дүрэм журамд баригдах дургүй. Бусдын «болохгүй» гэснийг туршиж үздэг хүн.','аяндаа байдал, итгэл, нээлттэй сэтгэл','бодлогогүй эрсдэл, нэг зүйлдээ тогтворгүй байх','Эрх чөлөө ба хариуцлагыг хослуулж сурах.'],
+['Бүтээгч','Санаагаа бодит зүйл болгож чаддаг, авхаалжтай, яриа сайтай. Олон чадварыг нэгтгээд шинэ зүйл бүтээх авьяастай бөгөөд хүмүүсийг амархан итгүүлдэг.','санаачилга, ур чадвар, итгүүлэх чадвар','хэт өөртөө итгэх, бусдыг удирдах хандлага','Хүч чадлаа шударга зорилгод зарцуулах.'],
+['Нууцыг мэдэгч','Зөн совин хүчтэй, гүн бодолтой. Чимээгүй атлаа ихийг мэдэрдэг тул хүмүүс түүнд итгэж нууцаа ярьдаг.','зөн совин, тэвчээр, гүн ойлголт','хэт хаалттай байх, сэтгэлээ нуух','Дотоод мэдлэгээ итгэлтэйгээр илэрхийлэх.'],
+['Энхрийлэгч','Дулаан, халамжтай. Хаана ч очсон тэр орчныг тав тухтай, амьд, үзэсгэлэнтэй болгодог. Хүмүүс түүний дэргэд өөрийгөө хайрлагдсан мэт мэдэрдэг.','халамж, бүтээлч байдал, өгөөмөр сэтгэл','өөрийгөө мартах, хэт хамгаалах','Бусдыг асрахын зэрэгцээ өөрийгөө ч энхрийлж сурах.'],
+['Барилгачин','Зохион байгуулалттай, найдвартай, удирдах чадвартай. Эмх замбараагүй байдлаас дэг журам бүтээж, бусдад тулгуур болдог.','хариуцлага, тогтвортой байдал, шийдэмгий зан','зөрүүд зан, хэт хяналт','Хатуу байхын зэрэгцээ уян хатан байж сурах.'],
+['Зааж сургагч','Мэдлэг, үнэт зүйлсээ бусдад дамжуулах дуртай. Итгэл үнэмшилдээ үнэнч бөгөөд хүмүүст аяндаа зөвлөгч, багш болдог.','мэргэн ухаан, ёс зүй, итгэл даах чанар','хуучинсаг үзэл, бусдыг шүүх','Өөрийн жинхэнэ итгэл үнэмшлийг олж, бусдынхыг хүндлэх.'],
+['Холбогч','Харилцаа, хайрыг амьдралынхаа төвд тавьдаг. Хүмүүсийг ойлгож, тэдний дунд эв найрамдал бий болгох авьяастай.','энэрэл, дипломат чанар, гоо зүйн мэдрэмж','шийдэмгий бус байх, бусдаас хамаарах','Зүрхээ дагаж, өөрийн үнэт зүйлд нийцсэн сонголт хийх.'],
+['Ялагч','Зорилготой, тэмцэгч. Нэгэнт шийдсэн бол зогсдоггүй бөгөөд саад бүрийг сорилт гэж хүлээн авдаг.','хүсэл зориг, төвлөрөл, эр зориг','тэвчээргүй байх, хэт өрсөлдөх','Ялалтаас гадна замын турш өөрийгөө хянаж сурах.'],
+['Зөөлөн баатар','Дотоод хүч, тэвчээр ихтэй. Хүнд үед тайван байж, эргэн тойрныхондоо итгэл өгдөг.','тэсвэр, энэрэл, өөрийгөө захирах чадвар','бүхнийг дотроо тэвчих, сэтгэлээ дарах','Зөөлөн байх нь сул байх биш гэдгийг ойлгох.'],
+['Эрэлхийлэгч','Гүн бодолтой, ганцаараа байхдаа сэргэдэг. Амьдралын утга учрыг хайж, аажмаар бусдад гэрэл болох мэргэн ухааныг хуримтлуулдаг.','мэргэн ухаан, бие даасан байдал, анхааралтай ажиглалт','хэт тусгаарлагдах, хүмүүсээс хөндийрөх','Олсон мэдлэгээ өөртөө хадгалалгүй, бусадтай хуваалцах.'],
+['Өөрчлөлтийн хүн','Амьдрал нь эргэлт, гэнэтийн боломжоор дүүрэн. Шинэ нөхцөлд хурдан дасан зохицдог бөгөөд азаа олж хардаг.','уян хатан байдал, аз, өөдрөг үзэл','тогтворгүй байдал, хувь заяанд хэт найдах','Аз ирэхэд ашиглаж, буурахад тэвчиж сурах.'],
+['Шүүгч','Шударга, логиктой, тэнцвэрийг эрхэмлэдэг. Худал хуурмагийг тэвчдэггүй бөгөөд хүмүүс түүнээс шударга дүгнэлт хүлээдэг.','шударга байдал, тодорхой бодол, хариуцлага','хэт хатуу шүүмжлэл, өршөөлгүй байдал','Шударга ёсыг энэрэлтэй хослуулах.'],
+['Өөр өнцгөөс харагч','Бусдаас өөрөөр сэтгэдэг, тэвчээртэй. Хүмүүсийн анзаардаггүй шийдлийг олж хардаг.','шинэ өнцөг, тэвчээр, сүнслэг ойлголт','хойшлуулах, өөрийгөө хохирогч мэт санах','Хүлээх цаг ба хөдлөх цагийг ялгаж сурах.'],
+['Хувиргагч','Амьдралдаа олон удаа шинэчлэгддэг. Хуучныг орхиж, шинийг эхлэх зоригтой бөгөөд хямрал бүрээс илүү хүчтэй гардаг.','хувирах чадвар, гүн ойлголт, тэсвэр','өөрчлөлтөөс айх эсвэл хэт эрс шийдэх','Төгсгөл бүр шинэ эхлэл гэдгийг хүлээн зөвшөөрөх.'],
+['Эвлүүлэгч','Тайван, тэвчээртэй. Эсрэг тэсрэг зүйлсийг нэгтгэж, хүмүүсийн дунд эв найрамдлыг сэргээдэг.','тэнцвэр, тэвчээр, эдгээх чадвар','зөрчлөөс зайлсхийх, өөрийн санааг дарах','Тэнцвэр гэдэг хөдөлгөөнгүй байх биш гэдгийг ойлгох.'],
+['Хүсэл тэмүүлэлтэн','Сэтгэл татам, эрч хүчтэй, хүсэл тэмүүлэл хүчтэй. Хүссэндээ хүрэх, материаллаг амжилт бүтээх авьяастай.','татах хүч, амбиц, тууштай байдал','донтох, хэт хянах, айдаст хүлэгдэх','Хүслээ удирдаж, хүслээр удирдуулахгүй байх.'],
+['Шинэчлэгч','Худал хуурмагийг тэвчдэггүй, шулуун шударга. Амьдралд нь гэнэтийн эргэлтүүд гардаг ч тэр бүрээс илүү хүчтэй гарч ирдэг.','үнэнч байдал, зориг, сэргэх чадвар','гэнэтийн уур, бүхнийг эвдэх хандлага','Өөрчлөлтийг айдасгүйгээр хүлээн авах.'],
+['Найдвар өгөгч','Өөдрөг, урам зоригтой. Бусдад итгэл төрүүлдэг бөгөөд урлаг, мөрөөдөлтэй ойр.','найдвар, бүтээлч сэтгэлгээ, эдгээх чадвар','хэт идеалист байх, бодит байдлаас холдох','Мөрөөдлөө бодит алхамтай холбох.'],
+['Мөрөөдөгч','Уран сэтгэмж, зөн совин маш хүчтэй, мэдрэмтгий. Бусдын анзаардаггүй нарийн зүйлсийг мэдэрдэг.','уран сэтгэмж, зөн совин, мэдрэмж','айдас, эргэлзээ, төөрөгдөл','Айдас ба зөн совингоо ялгаж сурах.'],
+['Гэрэлтүүлэгч','Хөгжилтэй, нээлттэй, эрч хүчтэй. Хаана ч очсон уур амьсгалыг гэрэлтүүлж, хүмүүсийг өөртөө татдаг.','өөдрөг байдал, итгэл, бусдад нөлөөлөх чадвар','хэт өөртөө төвлөрөх, гүнзгий асуудлаас зайлсхийх','Гэрлээ бусадтай хуваалцаж, сүүдрээ ч хүлээн зөвшөөрөх.'],
+['Сэрээгч','Хүчтэй дотоод дуудлагатай, амьдралынхаа эрхэм зорилгыг эрэлхийлдэг. Бусдыг ч сэрээж, урам өгдөг.','зорилготой байдал, дахин эхлэх чадвар, ухаарал','өөрийгөө болон бусдыг хэт шүүх','Өнгөрснөө уучилж, дуудлагаа дагах.'],
+['Гүйцэлдүүлэгч','Эхлүүлснээ дуусгадаг, олон талын авьяастай, нээлттэй сэтгэлтэй. Олон соёл, олон хүнтэй амархан холбогддог.','бүрэн бүтэн байдал, амжилт, нээлттэй сэтгэл','төгс байдлыг хөөх, шинэ мөчлөг эхлэхээс айх','Нэг мөчлөгийг дуусгаад шинийг зоригтой эхлэх.']];
+const dsum=n=>String(n).split('').reduce((a,b)=>a+ +b,0);
+const red22=n=>{while(n>22)n=dsum(n);return n};
+const toCard=n=>n===22?0:n;
+function greer(d,m,y){let s=d+m+y;const c1=[`${d} + ${m} + ${y} = ${s}`];while(s>22){const n=dsum(s);c1.push(`${String(s).split('').join(' + ')} = ${n}`);s=n}
+ const out=[{n:toCard(s),calc:c1.join(' → ')+(s===22?' (22 = Тэнэг)':'')}];let x=s;
+ while(x>=10){const n=dsum(x);out.push({n,calc:`${String(x).split('').join(' + ')} = ${n}`});x=n}return out}
+function how(c){return c?`<p class="calc">Хэрхэн бодсон: ${esc(c)}</p>`:''}
+function arcBlock(n,big,calc){const c=byId['M'+n],a=ARC[n];return big?
+ `<div class="ahero"><img class="reveal" src="${img(c.id)}" alt="${esc(c.en)}"><div><div class="anum">${n===0?'22':n}</div><div class="atitle">${esc(c.mn)} — ${esc(a[0])}</div>${how(calc)}<p>${esc(a[1])}</p>
+  <div class="trio"><div><div class="lbl">Давуу тал</div>${esc(a[2])}</div><div><div class="lbl">Анхаарах тал</div>${esc(a[3])}</div><div><div class="lbl">Амьдралын сургамж</div>${esc(a[4])}</div></div></div></div>`:
+ `<div class="amini"><img class="reveal" src="${img(c.id)}" alt="${esc(c.en)}"><div><h3>${n===0?22:n} · ${esc(c.mn)} — ${esc(a[0])}</h3>${how(calc)}<p>${esc(a[1])}</p><p><b>Сургамж:</b> ${esc(a[4])}</p></div></div>`}
+let arcYear=null;
+function yearHtml(d,m){const now=new Date(),cy=now.getFullYear(),def=now.getMonth()===11?cy+1:cy;if(!arcYear)arcYear=def;
+ const ys=red22(d+m+arcYear),n=toCard(ys),yc=byId['M'+n],raw=d+m+arcYear;
+ const steps=[`${d} + ${m} + ${arcYear} = ${raw}`];let x=raw;while(x>22){const k=dsum(x);steps.push(`${String(x).split('').join(' + ')} = ${k}`);x=k}
+ return `<section class="sec"><h3>${arcYear} онд чамайг юу хүлээж байна</h3><p class="hint">Жил бүр өөр хөзөр гардаг. Энэ нь тухайн жилийн гол сэдвийг харуулна.</p>
+  <div class="ylist" id="ylist">${[cy,cy+1,cy+2].map(Y=>`<button data-y="${Y}" aria-pressed="${Y===arcYear}">${Y}</button>`).join('')}</div>
+  <div class="ahero" style="box-shadow:5px 5px 0 var(--grn)"><img class="reveal" src="${img(yc.id)}" alt="${esc(yc.en)}"><div><div class="anum">${n===0?22:n}</div><div class="atitle">${esc(yc.mn)}</div>${how(steps.join(' → '))}<p>${esc(yc.u[1])}</p><div class="trio"><div><div class="lbl">Энэ жилийн сэдэв</div>${esc(yc.u[0])}</div><div style="background:var(--sun)"><div class="lbl">Зөвлөгөө</div>${esc(yc.u[2])}</div></div></div></div></section>`}
+function renderArc(){const v=$('bdate').value;if(!v){$('aout').innerHTML='';return}
+ const [y,m,d]=v.split('-').map(Number);if(!y||!m||!d)return;
+ const day=red22(d),dCalc=d<=22?`төрсөн өдөр ${d} → ${d}-р хөзөр`:`төрсөн өдөр ${d} нь 22-оос их тул цифрүүдийг нэмнэ: ${String(d).split('').join(' + ')} = ${day}`;
+ const g=greer(d,m,y);
+ let html=`<section class="sec"><h3>1. Чиний гол аркана</h3><p class="hint">Төрсөн өдрөөрөө тодорхойлогддог. Чи ямар хүн бэ, ямар зан чанартай вэ гэдгийг харуулна. TikTok дээр «миний аркана» гэж ихэвчлэн үүнийг хэлдэг.</p>${arcBlock(toCard(day),true,dCalc)}</section>`;
+ html+=`<section class="sec"><h3>2. Амьдралын замын хөзөр</h3><p class="hint">Төрсөн он, сар, өдрөө бүгдийг нь нэмж гаргадаг. Амьдралынхаа туршид юу сурч, ямар зүг рүү өсөх вэ гэдгийг харуулна.${g.length>1?' Чамд хоёр хөзөр гарсан: эхнийх нь бусдад харагддаг гадна талын чи, дараагийнх нь дотор талын чи.':''}</p><div class="asub" style="margin-top:8px">`
+  +g.map((o,i)=>(g.length>1?`<div><div class="lbl" style="margin:0 0 6px">${i===0?'Гадна талын чи':'Дотор талын чи'}</div>`:'<div>')+arcBlock(o.n,false,o.calc)+'</div>').join('')+'</div></section>';
+ html+=`<div id="ybox">${yearHtml(d,m)}</div>`;
+ html+=`<p class="anote">Анхаар: Энэ бол нумерологи буюу тоон тоглоом, шинжлэх ухаан биш. Өөр сайтууд бага зэрэг өөр аргаар бодож, өөр хариу гаргаж магадгүй${d>22?` (жишээ нь зарим нь ${d} − 22 = ${d-22} гэж бодож ${byId['M'+(d-22)].mn} гэж гаргадаг)`:''}. Өөрийгөө эргэцүүлэхэд хөгжилтэй хэрэгсэл гэж үзээрэй.</p>`;
+ $('aout').innerHTML=html;try{localStorage.setItem('tarotBday',v)}catch(e){}}
+$('aout').addEventListener('click',e=>{const b=e.target.closest('#ylist button');if(!b)return;arcYear=+b.dataset.y;const [y,m,d]=$('bdate').value.split('-').map(Number);$('ybox').innerHTML=yearHtml(d,m);flipS()});
+function goArc(){if(!$('bdate').value){$('aout').innerHTML='<div class="empty">Эхлээд төрсөн огноогоо сонго.</div>';return}renderArc();chime();setTimeout(()=>$('aout').scrollIntoView({behavior:still?'auto':'smooth',block:'start'}),50)}
+$('bgo').addEventListener('click',goArc);$('bdate').addEventListener('change',()=>{if($('bdate').value)renderArc()});$('bdate').addEventListener('keydown',e=>{if(e.key==='Enter')goArc()});
+try{const b=localStorage.getItem('tarotBday');if(b){$('bdate').value=b;renderArc()}}catch(e){}
+renderSlots();renderQ();buildDeck();
+
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
