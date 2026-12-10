@@ -2,19 +2,22 @@
 <html lang="mn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Тарот</title>
 <meta name="theme-color" content="#f3ece0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Тарот">
+<meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preload" href="img/back.webp" as="image">
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Rubik:wght@600;800;900&family=IBM+Plex+Mono:wght@500;600&family=Caveat:wght@600&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/nunito-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/lobster-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* VOICE: a hand-printed tarot journal — warm, playful, risograph
    IDEA: a riso-printed reading journal with folder tabs, a stamp and engraved illustrations
@@ -24,6 +27,10 @@
 :root{color-scheme:light dark;--bg:light-dark(#f3ece0,#181a16);--panel:light-dark(#faf6ee,#22251f);--ink:light-dark(#1f1d1a,#f1ead9);--mute:light-dark(#6f685c,#aaa392);--line:light-dark(#ddd2bf,#3a3d33);--plum:light-dark(#1f1d1a,#f1ead9);--onp:light-dark(#faf6ee,#181a16);--acc:#ff4f9a;--grn:light-dark(#3f7d4e,#7fbf8d);--soft:light-dark(#f7d9e5,#3a2630);--kraft:light-dark(#e3d3b5,#3b3428);--sky:light-dark(#e2ecdc,#23301f);--mint:light-dark(#e2ecdc,#23301f);--sun:light-dark(#f6e7c8,#352d1c);--yes:#3f8f55;--no:#e0434f;--may:#d89216;--mono:"IBM Plex Mono",ui-monospace,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+button,img,.cw,.dk,.tabs,.gc,.stamp,.land{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .2 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance}
 h2,h3{font-family:Rubik,sans-serif;font-weight:800}
@@ -79,7 +86,7 @@ button{cursor:pointer}
 .brand{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .top h1{font:400 clamp(58px,15vw,96px)/.95 Lobster,cursive;color:var(--acc);text-shadow:3px 3px 0 var(--grn);letter-spacing:.5px;filter:url(#rough)}
 .kick{font:600 13px/1 var(--mono);letter-spacing:.22em;color:var(--grn);margin:10px 0 0}
-.stamp{flex:none;width:clamp(88px,22vw,120px);height:auto;animation:spin 40s linear infinite;color:var(--ink)}
+.stamp{flex:none;will-change:transform;width:clamp(88px,22vw,120px);height:auto;animation:spin 40s linear infinite;color:var(--ink)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .scene{position:relative;display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.6fr);align-items:end;margin-top:0}
 .hand{font:600 clamp(20px,5vw,26px)/1.1 Caveat,cursive;transform:rotate(-8deg);align-self:center;margin-bottom:24px}
@@ -105,7 +112,7 @@ button{cursor:pointer}
    <div class="hand"><span>асуулт</span><span>хөзөр</span><span>хариу</span>
     <svg viewBox="0 0 90 10"><path d="M2 7C30 2 60 3 88 5" stroke="#ff4f9a" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg></div>
    <svg class="land" viewBox="0 0 420 200" aria-hidden="true">
-    <g class="sunb"><circle cx="150" cy="56" r="26" fill="#ff4f9a" filter="url(#riso)"/></g>
+    <g class="sunb"><circle cx="150" cy="56" r="26" fill="#ff4f9a"/><circle cx="150" cy="56" r="26" fill="url(#phatch)" opacity=".35"/></g>
     <g fill="#3f7d4e"><path class="tw" d="M60 40l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path class="tw" d="M250 22l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/><path class="tw" d="M396 60l1.5 4.5 4.5 1.5-4.5 1.5-1.5 4.5-1.5-4.5-4.5-1.5 4.5-1.5z"/></g>
     <path d="M352 30a20 20 0 1 0 14 34 16 16 0 1 1-14-34z" fill="none" stroke="#1f1d1a" stroke-width="1.6" filter="url(#rough)"/>
     <path d="M352 30a20 20 0 1 0 14 34 16 16 0 1 1-14-34z" fill="url(#phatch)"/>
@@ -159,15 +166,15 @@ button{cursor:pointer}
 .cnt button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;font:600 15px var(--mono)}
 .cnt button[aria-pressed=true]{background:var(--ink);color:var(--onp)}
 .deck{position:relative;display:block;width:100%;height:170px;margin:4px 0 14px;border:0;background:none;padding:0}
-.dk{position:absolute;left:50%;top:22px;width:80px;height:137px;margin-left:-40px;border-radius:8px;background:#f3ece0;box-shadow:0 0 0 .8px #cdbf9f,1px 1.5px 0 #d8cbb0;will-change:transform}
-.dk svg{width:100%;height:100%;display:block}
+.dk{position:absolute;overflow:hidden;left:50%;top:22px;width:80px;height:137px;margin-left:-40px;border-radius:8px;background:#f3ece0;box-shadow:0 0 0 .8px #cdbf9f,1px 1.5px 0 #d8cbb0;will-change:transform}
+.dk img,.dk svg{width:100%;height:100%;display:block}
 .deck:not(.busy):hover .dk:last-child{transform:translate(0,-22px)!important}
 .fly{position:fixed;z-index:50;border-radius:8px;pointer-events:none;background:#f3ece0;box-shadow:3px 6px 14px #0004;transform-origin:0 0}
-.fly svg{width:100%;height:100%;display:block}
+.fly img,.fly svg{width:100%;height:100%;display:block}
 .cw{position:relative;display:block;width:100%;max-width:150px;aspect-ratio:7/12;border:0;padding:0;background:none;perspective:900px}
 .cw .back,.cw .front{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .7s cubic-bezier(.3,.7,.2,1.1)}
 .cw .back{display:grid;place-items:center;background:#f3ece0;overflow:hidden;box-shadow:3px 4px 0 var(--grn)}
-.cw .back svg{width:100%;height:100%}
+.cw .back img,.cw .back svg{width:100%;height:100%;display:block}
 .cw .front{transform:rotateY(180deg)}
 .cw .front img{width:100%;height:100%;display:block;border-radius:10px;box-shadow:3px 4px 0 var(--grn)}
 .cw .front img.r{transform:rotate(180deg)}
@@ -445,7 +452,7 @@ const roles=()=>st.mode==='adv'?[['Одоо','Байдал'],['Анхаарах'
  (st.yn.length===1?[['Хариу','Тийм эсвэл үгүй']]:st.yn.map((_,i)=>[(i+1)+'-р хөзөр','Санал']));
 
 let busy=false;
-const BACK='<svg viewBox="0 0 70 120" aria-hidden="true"><use href="#cardback"/></svg>';
+const BACK='<img src="img/back.webp" alt="" draggable="false" decoding="async">';
 function renderSlots(flip){
  const L=cur(),R=roles();
  $('slots').innerHTML=L.map((x,i)=>{const c=x.id&&byId[x.id];return `<div class="slot"><div class="role">${R[i][0]}${R[i][1]?`<small>${R[i][1]}</small>`:''}</div>
@@ -670,10 +677,15 @@ $('aout').addEventListener('click',e=>{const b=e.target.closest('#ylist button')
 function goArc(){if(!$('bdate').value){$('aout').innerHTML='<div class="empty">Эхлээд төрсөн огноогоо сонго.</div>';return}renderArc();chime();setTimeout(()=>$('aout').scrollIntoView({behavior:still?'auto':'smooth',block:'start'}),50)}
 $('bgo').addEventListener('click',goArc);$('bdate').addEventListener('change',()=>{if($('bdate').value)renderArc()});$('bdate').addEventListener('keydown',e=>{if(e.key==='Enter')goArc()});
 try{const b=localStorage.getItem('tarotBday');if(b){$('bdate').value=b;renderArc()}}catch(e){}
+
+/* app feel: block pinch and double-tap zoom (iOS ignores user-scalable) */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+let lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<300&&!e.target.closest('input,textarea'))e.preventDefault();lastTap=n},{passive:false});
 renderSlots();renderQ();buildDeck();
 
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{setTimeout(()=>{const w=r.active||r.waiting||r.installing;if(w)w.postMessage('warm')},4000)}).catch(()=>{})})}</script>
 </body>
 </html>
